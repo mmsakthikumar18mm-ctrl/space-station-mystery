@@ -1,0 +1,54 @@
+/* Reset default browser spacing */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Dark space-themed page background */
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at top, #131b3a 0%, #070b19 55%, #020308 100%);
+  color: #e6edf7;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 24px;
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.game-header {
+  text-align: center;
+}
+
+.game-title {
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  text-shadow: 0 0 14px rgba(125, 211, 252, 0.35);
+}
+
+.game-subtitle {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  color: #94a3b8;
+}
+
+/* HTML5 Canvas frame */
+#gameCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background-color: #050814;
+  border: 2px solid #1e293b;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.12);
+}
