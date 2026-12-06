@@ -11,21 +11,10 @@ function normalizeKeyName(key) {
   return key;
 }
 
-console.log("[6/6] main.js loaded");
-
 function startSpaceStationGame() {
   const canvas = document.getElementById("gameCanvas");
   const restartBtn = document.getElementById("restart-btn");
   const continueBtn = document.getElementById("continue-btn");
-
-  console.log(
-    "[main.js] startSpaceStationGame -> canvas:",
-    !!canvas,
-    "| restartBtn:",
-    !!restartBtn,
-    "| continueBtn:",
-    !!continueBtn
-  );
 
   if (!canvas) {
     console.error("Could not find #gameCanvas element.");
@@ -55,11 +44,8 @@ function startSpaceStationGame() {
       event.preventDefault();
     }
 
-    if (!event.repeat) {
-      console.log("[Keyboard] keydown registered:", key);
-      if (key === "e" || key === " ") {
-        Game.handleActionKey(key);
-      }
+    if (!event.repeat && (key === "e" || key === " ")) {
+      Game.handleActionKey(key);
     }
 
     Game.setKey(key, true);
@@ -78,7 +64,6 @@ function startSpaceStationGame() {
   // Wire up the Restart Level button
   if (restartBtn) {
     restartBtn.addEventListener("click", () => {
-      console.log("[Button] Restart Level clicked");
       Game.restartLevel();
       restartBtn.blur();
       canvas.focus();
@@ -88,7 +73,6 @@ function startSpaceStationGame() {
   // Wire up the Continue button (unlocks Level 2 after Level 1 completion)
   if (continueBtn) {
     continueBtn.addEventListener("click", () => {
-      console.log("[Button] Continue clicked");
       Game.continueToNextLevel();
       continueBtn.blur();
       canvas.focus();

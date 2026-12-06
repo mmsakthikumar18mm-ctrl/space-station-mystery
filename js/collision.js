@@ -62,5 +62,3 @@ const Collision = {
     return nearest;
   }
 };
-
-console.log("[1/6] collision.js loaded");

@@ -12,6 +12,7 @@ const UI = {
   objectiveEl: null,
   completeActionsEl: null,
   continueBtnEl: null,
+  lastRendered: null,
 
   init() {
     this.levelEl = document.getElementById("hud-level");
@@ -21,6 +22,14 @@ const UI = {
     this.objectiveEl = document.getElementById("hud-objective");
     this.completeActionsEl = document.getElementById("level-complete-actions");
     this.continueBtnEl = document.getElementById("continue-btn");
+    this.lastRendered = {
+      level: "",
+      score: "",
+      timer: "",
+      timerCritical: null,
+      clues: "",
+      objective: ""
+    };
   },
 
   formatTime(totalSeconds) {
@@ -31,21 +40,38 @@ const UI = {
   },
 
   updateHUD(state) {
-    if (this.levelEl) {
-      this.levelEl.textContent = `${state.levelNumber} / 2`;
+    const levelText = `${state.levelNumber} / 2`;
+    const scoreText = String(state.score);
+    const timerText = this.formatTime(state.timeRemaining);
+    const isCritical = state.timeRemaining <= 30;
+    const cluesText = `${state.cluesFound} / ${state.totalClues}`;
+    const objectiveText = state.objective;
+
+    if (this.levelEl && this.lastRendered.level !== levelText) {
+      this.levelEl.textContent = levelText;
+      this.lastRendered.level = levelText;
     }
-    if (this.scoreEl) {
-      this.scoreEl.textContent = String(state.score);
+    if (this.scoreEl && this.lastRendered.score !== scoreText) {
+      this.scoreEl.textContent = scoreText;
+      this.lastRendered.score = scoreText;
     }
     if (this.timerEl) {
-      this.timerEl.textContent = this.formatTime(state.timeRemaining);
-      this.timerEl.classList.toggle("timer-critical", state.timeRemaining <= 30);
+      if (this.lastRendered.timer !== timerText) {
+        this.timerEl.textContent = timerText;
+        this.lastRendered.timer = timerText;
+      }
+      if (this.lastRendered.timerCritical !== isCritical) {
+        this.timerEl.classList.toggle("timer-critical", isCritical);
+        this.lastRendered.timerCritical = isCritical;
+      }
     }
-    if (this.cluesEl) {
-      this.cluesEl.textContent = `${state.cluesFound} / ${state.totalClues}`;
+    if (this.cluesEl && this.lastRendered.clues !== cluesText) {
+      this.cluesEl.textContent = cluesText;
+      this.lastRendered.clues = cluesText;
     }
-    if (this.objectiveEl) {
-      this.objectiveEl.textContent = state.objective;
+    if (this.objectiveEl && this.lastRendered.objective !== objectiveText) {
+      this.objectiveEl.textContent = objectiveText;
+      this.lastRendered.objective = objectiveText;
     }
   },
 
@@ -193,5 +219,3 @@ const UI = {
     ctx.fillText("Click 'Restart Level' above to reset the mission.", canvasWidth / 2, canvasHeight / 2 + 24);
   }
 };
-
-console.log("[4/6] ui.js loaded");

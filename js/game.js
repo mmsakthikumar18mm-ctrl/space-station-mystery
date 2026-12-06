@@ -8,8 +8,6 @@ const Game = {
   canvas: null,
   ctx: null,
   lastTimestamp: 0,
-  hasLoggedFirstFrame: false,
-  lastLoggedSecond: null,
 
   state: {
     levelNumber: 1,
@@ -37,7 +35,6 @@ const Game = {
       return;
     }
 
-    console.log("[Game.init] Canvas 2D context ready, initializing UI & Level 1...");
     UI.init();
     this.loadLevel(1, false);
 
@@ -64,21 +61,15 @@ const Game = {
     this.state.discoveredClues = new Set();
     this.state.nearbyInteractable = null;
     this.state.activeMessage = null;
-    this.lastLoggedSecond = Math.ceil(this.state.timeRemaining);
 
     Player.reset(SpaceLevel.playerStart);
     UI.setContinueButton(false);
     UI.updateHUD(this.state);
-
-    console.log(
-      `[Game.loadLevel] Loaded Level ${this.state.levelNumber} (${SpaceLevel.title}) | Timer: ${this.state.timeRemaining}s | Score: ${this.state.score}`
-    );
   },
 
   restartLevel() {
     this.state.score = this.state.levelStartScore;
     this.loadLevel(this.state.levelNumber, true);
-    console.log("[Game.restartLevel] Restarted Level", this.state.levelNumber);
   },
 
   continueToNextLevel() {
@@ -87,10 +78,8 @@ const Game = {
     }
 
     if (this.state.levelNumber === 1) {
-      console.log("[Game.continueToNextLevel] Unlocking Level 2...");
       this.loadLevel(2, true);
     } else {
-      console.log("[Game.continueToNextLevel] Replaying from Level 1...");
       this.loadLevel(1, false);
     }
   },
@@ -119,7 +108,6 @@ const Game = {
     if (this.state.activeMessage) {
       if (key === " " || key === "e") {
         this.state.activeMessage = null;
-        console.log("[Interact] Message closed");
       }
       return;
     }
@@ -135,11 +123,8 @@ const Game = {
     this.state.nearbyInteractable = obj;
 
     if (!obj) {
-      console.log("[Interact] Pressed E, but no interactive object is close enough.");
       return;
     }
-
-    console.log(`[Interact] Interacting with ${obj.label} (id: ${obj.id})`);
 
     // Case 1: Clue objects (NAV TERM, POWER LOG, ELEC PANEL, etc.)
     if (obj.isClue) {
@@ -159,7 +144,6 @@ const Game = {
         };
         this.clearKeys();
         UI.updateHUD(this.state);
-        console.log(`[Clue] Collected ${obj.id}! Clues: ${this.state.cluesFound}/${this.state.totalClues}`);
       } else {
         this.state.activeMessage = {
           title: `${obj.label} — ALREADY LOGGED`,
@@ -167,7 +151,6 @@ const Game = {
           accentColor: "#38bdf8"
         };
         this.clearKeys();
-        console.log(`[Clue] ${obj.id} already discovered — duplicate prevented.`);
       }
       return;
     }
@@ -181,7 +164,6 @@ const Game = {
           accentColor: "#f59e0b"
         };
         this.clearKeys();
-        console.log(`[Objective] ${obj.label} locked — clues: ${this.state.cluesFound}/${this.state.totalClues}`);
       } else {
         this.state.score += 200;
         this.state.isLevelComplete = true;
@@ -193,7 +175,6 @@ const Game = {
           ? "Continue to Level 2"
           : "Play Again (Level 1)";
         UI.setContinueButton(true, nextLabel);
-        console.log(`[Level Complete] Level ${this.state.levelNumber} completed! Final score: ${this.state.score}`);
       }
       return;
     }
@@ -221,15 +202,6 @@ const Game = {
       this.state.isGameOver = true;
       this.state.activeMessage = null;
       this.clearKeys();
-    }
-
-    const wholeSecond = Math.ceil(this.state.timeRemaining);
-    if (wholeSecond !== this.lastLoggedSecond && wholeSecond % 5 === 0) {
-      console.log("[Game.update] Countdown active:", wholeSecond, "seconds remaining");
-      this.lastLoggedSecond = wholeSecond;
-    } else if (wholeSecond === 119 && this.lastLoggedSecond === 120) {
-      console.log("[Game.update] Countdown ticked down to 119s (01:59)");
-      this.lastLoggedSecond = 119;
     }
 
     // Pause movement while reading an on-screen diagnostic message
@@ -292,16 +264,9 @@ const Game = {
     const deltaTime = Math.max(0, Math.min((timestamp - this.lastTimestamp) / 1000, 0.1));
     this.lastTimestamp = timestamp;
 
-    if (!this.hasLoggedFirstFrame) {
-      console.log("[Game.loop] requestAnimationFrame running!");
-      this.hasLoggedFirstFrame = true;
-    }
-
     this.update(deltaTime);
     this.draw();
 
     requestAnimationFrame((nextTimestamp) => this.loop(nextTimestamp));
   }
 };
-
-console.log("[5/6] game.js loaded");

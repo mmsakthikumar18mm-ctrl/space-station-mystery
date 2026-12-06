@@ -130,5 +130,3 @@ const Player = {
     }
   }
 };
-
-console.log("[3/6] player.js loaded");

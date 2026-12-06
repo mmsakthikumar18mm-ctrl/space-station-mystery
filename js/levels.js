@@ -366,5 +366,3 @@ const SpaceLevel = {
     }
   }
 };
-
-console.log("[2/6] levels.js loaded");
