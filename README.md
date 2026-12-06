@@ -14,15 +14,16 @@ Emergency lights are flashing across **Orbital Sector 04**, station power is uns
 - Complete each level before the **02:00** countdown timer expires.
 - Maximize your score (**+100** per unique clue discovered, **+200** upon resolving the level malfunction).
 
-## 3. Keyboard Controls
+## 3. Game Controls
 
-| Key / Control | Action |
-|---|---|
-| **W / A / S / D** or **Arrow Keys** | Move the engineer across the room |
-| **E** | Interact with nearby terminals, panels, consoles, or crates (and close open messages) |
-| **Space** | Close diagnostic message boxes or advance after completing a level |
-| **Mouse Click (on Canvas)** | Focus the game screen for keyboard input |
-| **Restart Level** Button | Reset the current level's timer, clues, and player position |
+| Key / Input | Action | Notes |
+|---|---|---|
+| **W / A / S / D** or **Arrow Keys** | Move the engineer across the room | Works with Caps Lock on or off; Arrow keys will not scroll the page |
+| **E** | Interact with nearby terminals, panels, consoles, or crates | Works when close to an object (yellow highlight + prompt visible); also closes open messages |
+| **Space** | Close diagnostic message boxes or advance after completing a level | Also triggers Continue on level completion |
+| **Mouse Click (on Canvas)** | Focus the game screen for keyboard input | Click inside `#gameCanvas` if keyboard input stops responding |
+| **Restart Level** Button | Reset the current level's timer, clues, and player position | Resets countdown (`02:00`), clues (`0 / 3`), and level score |
+| **Continue to Level 2** Button | Advance to the next sector | Appears on the Level 1 completion screen (also triggered with `Space`) |
 
 ## 4. How to Play
 
@@ -53,25 +54,68 @@ Emergency lights are flashing across **Orbital Sector 04**, station power is uns
 - **Optional Object:** **CELL BAY** (auxiliary standby battery cells).
 - **Final Objective:** Inspect **REACTOR** after gathering all 3 clues to stabilize the system failure.
 
-## 6. Installation & Running Instructions
+## 6. Installation Guide
 
-No build tools, package managers, or external servers are required.
+No build tools, compilers, Node.js packages, or external servers are required.
 
-1. **Clone or download the repository:**
+### Prerequisites
+- A modern desktop web browser: **Google Chrome**, **Microsoft Edge**, **Mozilla Firefox**, or **Safari**.
+- *(Optional)* **Git** for cloning the repository, or **Visual Studio Code** if you plan to edit code or use Live Server.
+
+### Option 1: Clone with Git
+1. Open a terminal (Command Prompt, PowerShell, or Git Bash).
+2. Run:
    ```bash
    git clone <your-repository-url>
    cd space-station-mystery
    ```
-2. **Run in your browser:**
-   - **Option A (Direct):** Open the `space-station-mystery` folder and double-click `index.html` to launch it in Chrome, Edge, or Firefox.
-   - **Option B (VS Code Live Server):** Open the folder in VS Code, right-click `index.html`, and select **Open with Live Server**.
 
-## 7. Technologies Used
+### Option 2: Download as ZIP
+1. On GitHub, click **Code** → **Download ZIP**.
+2. Extract the downloaded folder to your Desktop or preferred workspace (for example, `space-station-mystery/`).
+
+## 7. Setup & Running Instructions
+
+Verify that your folder contains `index.html`, `style.css`, and the `js/` folder (`collision.js`, `levels.js`, `player.js`, `ui.js`, `game.js`, `main.js`), then choose any launch method below:
+
+### Method A: Open Directly in Browser (Fastest)
+1. Open the `space-station-mystery` folder in File Explorer (or Finder).
+2. Double-click **`index.html`** to launch the game in your default browser.
+
+### Method B: Run with VS Code Live Server (Recommended for Development)
+1. Open the `space-station-mystery` folder in **VS Code**.
+2. Install the **Live Server** extension (by Ritwick Dey) if not already installed.
+3. Right-click **`index.html`** in the VS Code Explorer and click **Open with Live Server**.
+4. Your browser will open at a local address (such as `http://127.0.0.1:5500/index.html`) and auto-refresh whenever you save edits.
+
+### Method C: Local HTTP Server (Optional)
+If you already have Python or Node.js installed and prefer serving over `http://localhost`:
+```bash
+# Using Python 3
+python -m http.server 8000
+
+# Or using Node.js
+npx serve .
+```
+Then visit `http://localhost:8000` (or the URL printed in your terminal).
+
+## 8. Technologies Used
 
 - **HTML5** — Page structure, semantic HUD layout, and `<canvas>` element
 - **CSS3** — Dark sci-fi styling, Flexbox/Grid HUD layout, responsive breakpoints, and emergency pulse animations
 - **Vanilla JavaScript (ES6+)** — Modular game architecture, `requestAnimationFrame` 60fps loop, delta-time countdown, keyboard input handling, and AABB/proximity collision logic
 - **HTML5 2D Canvas API** — Procedural pixel-art rendering for the space station interior, animated engineer sprite, prompts, and overlays
+
+## 9. Troubleshooting
+
+| Problem | Likely Cause | How to Fix |
+|---|---|---|
+| **Browser shows an older version of the game or static screen** | The browser is serving cached HTML/JS files | Press **`Ctrl + F5`** (Windows/Linux) or **`Cmd + Shift + R`** (macOS) to perform a hard refresh, and confirm the address bar points to your current `space-station-mystery/index.html` folder. |
+| **Keyboard keys (`WASD`, Arrows, `E`) do not respond** | The browser tab or canvas does not have focus, or a message box is open | Click once directly inside the game canvas (`#gameCanvas`). If a clue dialogue box is open at the bottom, press **`Space`** or **`E`** to close it before moving again. |
+| **Pressing `E` near a terminal or panel does nothing** | The engineer is slightly outside interaction range | Move closer until the object's border turns **yellow** and **`Press E to inspect <OBJECT>`** appears above it, then press **`E`**. |
+| **`MAIN CORE` or `REACTOR` says Diagnostics Locked** | Not all 3 clues in the current sector have been found yet | Check the **Clues Found** counter (`0 / 3` → `3 / 3`) and inspect all three clue objects (`NAV TERM`, `POWER LOG`, `ELEC PANEL` in Level 1; `SENSOR A`, `RELAY B`, `COOLANT` in Level 2) before returning to the central console. |
+| **Clue count or score does not increase on re-inspection** | That clue was already logged | This is intentional—each clue can only be collected once per level to prevent duplicate scoring. |
+| **Blank canvas or scripts failing to load** | Missing file or modified script path | Press **`F12`** → **Console** (and **Network**) tab to check for missing file errors, and ensure `index.html`, `style.css`, and the `js/` folder remain in their original relative locations. |
 
 ## Project Structure
 
