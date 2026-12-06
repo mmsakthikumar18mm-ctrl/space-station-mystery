@@ -117,7 +117,7 @@ Then visit `http://localhost:8000` (or the URL printed in your terminal).
 | **Clue count or score does not increase on re-inspection** | That clue was already logged | This is intentional—each clue can only be collected once per level to prevent duplicate scoring. |
 | **Blank canvas or scripts failing to load** | Missing file or modified script path | Press **`F12`** → **Console** (and **Network**) tab to check for missing file errors, and ensure `index.html`, `style.css`, and the `js/` folder remain in their original relative locations. |
 
-## Project Structure
+## 10. Project Structure & File Guide
 
 ```text
 space-station-mystery/
@@ -126,8 +126,8 @@ space-station-mystery/
 ├── README.md           # Project documentation
 ├── .gitignore          # Files and folders ignored by Git
 ├── assets/
-│   ├── images/         # Local images and README screenshots
-│   └── sounds/         # Local sound assets
+│   ├── images/         # Local images, sprites, and README screenshots
+│   └── sounds/         # Local sound effects and audio assets
 └── js/
     ├── collision.js    # Wall/obstacle overlap and proximity detection
     ├── levels.js       # Level 1 & Level 2 maps, clues, and room rendering
@@ -137,6 +137,28 @@ space-station-mystery/
     └── main.js         # Entry point, keyboard listeners, and button wiring
 ```
 
-## Screenshots
+### Root HTML, CSS & Project Files
+- **`index.html`** — Defines the webpage layout, including the header (`Space Station Mystery`), the **Restart Level** button (`#restart-btn`), the 4-card stats bar (`#hud-level`, `#hud-score`, `#hud-timer`, `#hud-clues`), the objective banner (`#hud-objective`), the `800×500` `<canvas id="gameCanvas">` screen, the **Continue** button overlay (`#continue-btn`), and the ordered `<script defer>` tags.
+- **`style.css`** — Styles the dark space radial background, glowing cyan sci-fi panels, pulsing red emergency alert dot (`@keyframes emergencyPulse`), button hover states, tabular timer digits (`.timer-critical` under 30 seconds), responsive grid layout, and keyboard badge strip.
+- **`README.md`** — Project documentation covering gameplay, controls, installation, setup, troubleshooting, and architecture.
+- **`.gitignore`** — Excludes OS metadata (`.DS_Store`, `Thumbs.db`), editor folders (`.vscode/`, `.idea/`), logs/temp files (`*.log`, `*.tmp`), and `node_modules/` from Git commits.
+
+### JavaScript Folder (`js/`)
+Scripts are loaded in dependency order via `<script defer>` so the game works both over `file://` and a local web server:
+
+1. **`js/collision.js`** (`Collision`) — Provides Axis-Aligned Bounding Box (AABB) overlap helpers (`rectsOverlap`, `hitsObstacle`) to stop the player from walking through walls or consoles, plus `distanceToRect` and `findNearestInteractable` to detect which terminal or panel is closest to the player.
+2. **`js/levels.js`** (`LEVEL_DATA`, `SpaceLevel`) — Stores the room layouts, obstacle boundaries, clue messages, and objectives for **Level 1 (Control Room)** and **Level 2 (Reactor Corridor)**. Renders the metallic floor grid, outer space viewport window, airlock door, blinking red corner beacons, and station equipment (highlighting nearby objects and marking logged clues with `OK`).
+3. **`js/player.js`** (`Player`) — Manages the engineer's position, facing direction, diagonal-normalized **WASD / Arrow** movement speed, horizontal/vertical wall-sliding collision checks, and procedural pixel-art sprite rendering (helmet, directional cyan visor, utility belt, and animated walking boots).
+4. **`js/ui.js`** (`UI`) — Caches and updates HTML HUD elements only when values change (`updateHUD`), toggles the **Continue** button overlay (`setContinueButton`), and draws on-canvas UI elements including the `"Press E to inspect ..."` prompt, word-wrapped diagnostic message boxes (`drawMessageBox`), **Level Completed** card, and **Time Expired** screen.
+5. **`js/game.js`** (`Game`) — Runs the `requestAnimationFrame` 60fps loop (`loop`, `update`, `draw`), tracks countdown time and score, handles `E` / `Space` interactions (`handleActionKey`, `tryInteract`), prevents duplicate clue collection with a `discoveredClues` `Set`, and manages level loading, restarting (`restartLevel`), and Level 2 unlocking (`continueToNextLevel`).
+6. **`js/main.js`** — Bootstraps `Game.init(canvas)` on load, focuses `#gameCanvas` on startup and click, registers `keydown` / `keyup` / `blur` listeners (preventing page scrolling on Arrow keys and Spacebar), and connects clicks on **Restart Level** and **Continue**.
+
+### Assets Folder (`assets/`)
+- **`assets/`** — Dedicated container for non-code media resources so visual and audio files stay separate from game logic. (Current visuals are rendered directly on HTML5 Canvas with zero external asset dependencies.)
+- **`assets/images/`** — Stores local sprites, icons, backgrounds, and screenshots referenced by `README.md`.
+- **`assets/sounds/`** — Stores local sound effects or background audio files when added.
+- **`.gitkeep`** — Empty placeholder files inside `assets/images/` and `assets/sounds/` so Git preserves those directories until media files are added.
+
+## 11. Screenshots
 
 > Screenshots will be added to `assets/images/` once final visual captures are taken.
