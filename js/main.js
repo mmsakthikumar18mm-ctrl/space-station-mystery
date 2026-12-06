@@ -32,6 +32,10 @@ function startSpaceStationGame() {
 
   // Listen for keyboard presses (WASD, Arrow keys, E, Space)
   window.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+
     const key = normalizeKeyName(event.key);
 
     if (

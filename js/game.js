@@ -202,6 +202,8 @@ const Game = {
       this.state.isGameOver = true;
       this.state.activeMessage = null;
       this.clearKeys();
+      UI.updateHUD(this.state);
+      return;
     }
 
     // Pause movement while reading an on-screen diagnostic message

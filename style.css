@@ -223,7 +223,7 @@ body {
 .canvas-overlay-actions {
   position: absolute;
   left: 50%;
-  bottom: 18%;
+  bottom: 30%;
   transform: translateX(-50%);
   z-index: 5;
 }
