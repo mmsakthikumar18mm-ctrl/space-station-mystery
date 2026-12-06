@@ -1,5 +1,197 @@
 /**
  * ui.js
- * Will handle on-screen UI elements such as dialogue boxes, clue inventory, and HUD.
- * Placeholder file for upcoming steps.
+ * Updates the HTML HUD, manages the Continue button overlay,
+ * and draws prompts, clue message boxes, and level status screens on Canvas.
  */
+
+const UI = {
+  levelEl: null,
+  scoreEl: null,
+  timerEl: null,
+  cluesEl: null,
+  objectiveEl: null,
+  completeActionsEl: null,
+  continueBtnEl: null,
+
+  init() {
+    this.levelEl = document.getElementById("hud-level");
+    this.scoreEl = document.getElementById("hud-score");
+    this.timerEl = document.getElementById("hud-timer");
+    this.cluesEl = document.getElementById("hud-clues");
+    this.objectiveEl = document.getElementById("hud-objective");
+    this.completeActionsEl = document.getElementById("level-complete-actions");
+    this.continueBtnEl = document.getElementById("continue-btn");
+  },
+
+  formatTime(totalSeconds) {
+    const safeSeconds = Math.max(0, Math.ceil(totalSeconds));
+    const minutes = Math.floor(safeSeconds / 60);
+    const seconds = safeSeconds % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  },
+
+  updateHUD(state) {
+    if (this.levelEl) {
+      this.levelEl.textContent = `${state.levelNumber} / 2`;
+    }
+    if (this.scoreEl) {
+      this.scoreEl.textContent = String(state.score);
+    }
+    if (this.timerEl) {
+      this.timerEl.textContent = this.formatTime(state.timeRemaining);
+      this.timerEl.classList.toggle("timer-critical", state.timeRemaining <= 30);
+    }
+    if (this.cluesEl) {
+      this.cluesEl.textContent = `${state.cluesFound} / ${state.totalClues}`;
+    }
+    if (this.objectiveEl) {
+      this.objectiveEl.textContent = state.objective;
+    }
+  },
+
+  setContinueButton(visible, label = "Continue to Level 2") {
+    if (!this.completeActionsEl) {
+      return;
+    }
+    this.completeActionsEl.hidden = !visible;
+    if (this.continueBtnEl) {
+      this.continueBtnEl.textContent = label;
+    }
+  },
+
+  drawInteractPrompt(ctx, obj, canvasWidth) {
+    const text = `Press E to inspect ${obj.label}`;
+    ctx.font = "bold 12px system-ui, sans-serif";
+    const textWidth = ctx.measureText(text).width;
+    const boxW = textWidth + 20;
+    const boxH = 24;
+
+    let boxX = obj.x + obj.width / 2 - boxW / 2;
+    boxX = Math.max(12, Math.min(boxX, canvasWidth - boxW - 12));
+    const boxY = Math.max(58, obj.y - 30);
+
+    ctx.fillStyle = "rgba(2, 6, 23, 0.92)";
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+    ctx.fillStyle = "#fef08a";
+    ctx.textAlign = "center";
+    ctx.fillText(text, boxX + boxW / 2, boxY + 16);
+  },
+
+  drawMessageBox(ctx, messageData, canvasWidth, canvasHeight) {
+    const boxX = 36;
+    const boxW = canvasWidth - 72;
+    const boxH = 112;
+    const boxY = canvasHeight - boxH - 18;
+
+    // Dark sci-fi panel background
+    ctx.fillStyle = "rgba(6, 12, 28, 0.95)";
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.strokeStyle = messageData.accentColor || "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+    // Header badge
+    ctx.fillStyle = messageData.accentColor || "#38bdf8";
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(messageData.title, boxX + 16, boxY + 24);
+
+    // Wrapped message lines
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "15px system-ui, sans-serif";
+    const lines = this.wrapText(ctx, messageData.text, boxW - 32);
+    lines.slice(0, 3).forEach((line, index) => {
+      ctx.fillText(line, boxX + 16, boxY + 50 + index * 20);
+    });
+
+    // Dismiss hint
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("Press SPACE or E to close", boxX + boxW - 16, boxY + boxH - 12);
+  },
+
+  wrapText(ctx, text, maxWidth) {
+    const words = text.split(" ");
+    const lines = [];
+    let currentLine = "";
+
+    for (const word of words) {
+      const testLine = currentLine ? `${currentLine} ${word}` : word;
+      if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = word;
+      } else {
+        currentLine = testLine;
+      }
+    }
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+    return lines;
+  },
+
+  drawLevelCompleteOverlay(ctx, state, canvasWidth, canvasHeight) {
+    ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    const cardW = 540;
+    const cardH = 260;
+    const cardX = (canvasWidth - cardW) / 2;
+    const cardY = (canvasHeight - cardH) / 2 - 10;
+
+    ctx.fillStyle = "rgba(10, 18, 38, 0.96)";
+    ctx.fillRect(cardX, cardY, cardW, cardH);
+    ctx.strokeStyle = "#22c55e";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(cardX, cardY, cardW, cardH);
+
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "bold 26px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(SpaceLevel.completionTitle, canvasWidth / 2, cardY + 52);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText(SpaceLevel.completionSummary, canvasWidth / 2, cardY + 92);
+
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "bold 16px system-ui, sans-serif";
+    ctx.fillText(
+      `Score: ${state.score}   |   Time Remaining: ${this.formatTime(state.timeRemaining)}`,
+      canvasWidth / 2,
+      cardY + 132
+    );
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "13px system-ui, sans-serif";
+    const hintText = state.levelNumber === 1
+      ? "Click 'Continue to Level 2' below (or press SPACE)"
+      : "Click 'Play Again (Level 1)' below (or press SPACE)";
+    ctx.fillText(hintText, canvasWidth / 2, cardY + 165);
+  },
+
+  drawTimeExpiredOverlay(ctx, canvasWidth, canvasHeight) {
+    ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(canvasWidth / 2 - 210, canvasHeight / 2 - 70, 420, 140);
+
+    ctx.fillStyle = "#f87171";
+    ctx.font = "bold 26px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("TIME EXPIRED — POWER LOST", canvasWidth / 2, canvasHeight / 2 - 14);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText("Click 'Restart Level' above to reset the mission.", canvasWidth / 2, canvasHeight / 2 + 24);
+  }
+};
+
+console.log("[4/6] ui.js loaded");

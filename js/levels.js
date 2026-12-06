@@ -1,5 +1,370 @@
 /**
  * levels.js
- * Will store space station room layouts, walls, doors, clues, and level data.
- * Placeholder file for upcoming steps.
+ * Stores Space Station room layouts, interactive objects, clues, and Level 1 / Level 2 data.
  */
+
+const LEVEL_DATA = {
+  1: {
+    levelNumber: 1,
+    title: "Control Room",
+    totalClues: 3,
+    objective: "Inspect NAV TERM, POWER LOG, and ELEC PANEL (press E) to find 3 clues.",
+    readyObjective: "All 3 clues found! Inspect MAIN CORE (press E) to confirm the malfunction.",
+    completionTitle: "LEVEL 1 COMPLETED!",
+    completionSummary: "Malfunction Identified: Burned Relay Fuse #4 in ELEC PANEL.",
+    startTimeSeconds: 120,
+    playerStart: { x: 384, y: 240 },
+    obstacles: [
+      // Outer station walls (800x500 canvas)
+      { x: 0, y: 0, width: 800, height: 52, type: "wall", label: "" },
+      { x: 0, y: 468, width: 800, height: 32, type: "wall", label: "" },
+      { x: 0, y: 0, width: 32, height: 500, type: "wall", label: "" },
+      { x: 768, y: 0, width: 32, height: 500, type: "wall", label: "" },
+
+      // Interactive terminals, panels, and room obstacles
+      {
+        id: "nav_term",
+        x: 110,
+        y: 110,
+        width: 130,
+        height: 52,
+        type: "terminal",
+        label: "NAV TERM",
+        interactable: true,
+        isClue: true,
+        clueText: "NAV TERM: Navigation sensors are intact, but power spiked from the electrical grid.",
+        repeatText: "NAV TERM [Logged]: Power surge came from the electrical grid."
+      },
+      {
+        id: "power_log",
+        x: 560,
+        y: 110,
+        width: 130,
+        height: 52,
+        type: "terminal",
+        label: "POWER LOG",
+        interactable: true,
+        isClue: true,
+        clueText: "POWER LOG: Voltage overload detected at 03:14. Check ELEC PANEL for damaged parts.",
+        repeatText: "POWER LOG [Logged]: Voltage overload points directly to ELEC PANEL."
+      },
+      {
+        id: "main_core",
+        x: 330,
+        y: 165,
+        width: 140,
+        height: 54,
+        type: "console",
+        label: "MAIN CORE",
+        interactable: true,
+        isFinalObjective: true,
+        lockedText: "MAIN CORE: Diagnostics locked. Gather all 3 clues from NAV TERM, POWER LOG, and ELEC PANEL first."
+      },
+      {
+        id: "elec_panel",
+        x: 120,
+        y: 345,
+        width: 110,
+        height: 50,
+        type: "panel",
+        label: "ELEC PANEL",
+        interactable: true,
+        isClue: true,
+        clueText: "ELEC PANEL: Relay Fuse #4 is melted! Go to MAIN CORE and press E to confirm the malfunction.",
+        repeatText: "ELEC PANEL [Logged]: Relay Fuse #4 is melted. Report to MAIN CORE."
+      },
+      {
+        id: "supply_crate",
+        x: 570,
+        y: 345,
+        width: 110,
+        height: 50,
+        type: "crate",
+        label: "SUPPLY",
+        interactable: true,
+        isClue: false,
+        infoText: "SUPPLY CRATE: Spare EVA tools and coolant packs. No malfunction here."
+      }
+    ]
+  },
+
+  2: {
+    levelNumber: 2,
+    title: "Reactor Corridor",
+    totalClues: 3,
+    objective: "Level 2 Unlocked! Inspect SENSOR A, RELAY B, and COOLANT (press E) to diagnose the reactor.",
+    readyObjective: "All 3 clues found! Inspect REACTOR (press E) to stabilize Level 2.",
+    completionTitle: "LEVEL 2 COMPLETED!",
+    completionSummary: "System Failure Resolved: Coolant Valve & Relay B stabilized.",
+    startTimeSeconds: 120,
+    playerStart: { x: 384, y: 380 },
+    obstacles: [
+      // Outer station walls
+      { x: 0, y: 0, width: 800, height: 52, type: "wall", label: "" },
+      { x: 0, y: 468, width: 800, height: 32, type: "wall", label: "" },
+      { x: 0, y: 0, width: 32, height: 500, type: "wall", label: "" },
+      { x: 768, y: 0, width: 32, height: 500, type: "wall", label: "" },
+
+      // Corridor bulkhead dividers
+      { x: 250, y: 245, width: 70, height: 24, type: "wall", label: "" },
+      { x: 480, y: 245, width: 70, height: 24, type: "wall", label: "" },
+
+      // Interactive Level 2 equipment
+      {
+        id: "sensor_a",
+        x: 90,
+        y: 100,
+        width: 130,
+        height: 52,
+        type: "terminal",
+        label: "SENSOR A",
+        interactable: true,
+        isClue: true,
+        clueText: "SENSOR A: Reactor heat rising! Secondary coolant flow dropped to 15%.",
+        repeatText: "SENSOR A [Logged]: Coolant flow dropped to 15%."
+      },
+      {
+        id: "relay_b",
+        x: 580,
+        y: 100,
+        width: 130,
+        height: 52,
+        type: "panel",
+        label: "RELAY B",
+        interactable: true,
+        isClue: true,
+        clueText: "RELAY B: Backup power breaker tripped during the Sector 04 surge.",
+        repeatText: "RELAY B [Logged]: Backup power breaker tripped."
+      },
+      {
+        id: "coolant_unit",
+        x: 90,
+        y: 345,
+        width: 125,
+        height: 52,
+        type: "panel",
+        label: "COOLANT",
+        interactable: true,
+        isClue: true,
+        clueText: "COOLANT: Intake valve #2 was jammed shut. Valve cleared! Inspect REACTOR now.",
+        repeatText: "COOLANT [Logged]: Intake valve #2 cleared. Report to REACTOR."
+      },
+      {
+        id: "reactor_core",
+        x: 325,
+        y: 145,
+        width: 150,
+        height: 58,
+        type: "console",
+        label: "REACTOR",
+        interactable: true,
+        isFinalObjective: true,
+        lockedText: "REACTOR: Emergency lockdown active. Gather all 3 clues (SENSOR A, RELAY B, COOLANT) first."
+      },
+      {
+        id: "cell_bay",
+        x: 585,
+        y: 345,
+        width: 120,
+        height: 52,
+        type: "crate",
+        label: "CELL BAY",
+        interactable: true,
+        isClue: false,
+        infoText: "CELL BAY: Auxiliary battery cells are standby-charged."
+      }
+    ]
+  }
+};
+
+const SpaceLevel = {
+  levelNumber: 1,
+  title: "Control Room",
+  totalClues: 3,
+  objective: LEVEL_DATA[1].objective,
+  readyObjective: LEVEL_DATA[1].readyObjective,
+  completionTitle: LEVEL_DATA[1].completionTitle,
+  completionSummary: LEVEL_DATA[1].completionSummary,
+  startTimeSeconds: 120,
+  playerStart: { x: 384, y: 240 },
+  obstacles: LEVEL_DATA[1].obstacles,
+
+  load(levelNum) {
+    const data = LEVEL_DATA[levelNum] || LEVEL_DATA[1];
+    this.levelNumber = data.levelNumber;
+    this.title = data.title;
+    this.totalClues = data.totalClues;
+    this.objective = data.objective;
+    this.readyObjective = data.readyObjective;
+    this.completionTitle = data.completionTitle;
+    this.completionSummary = data.completionSummary;
+    this.startTimeSeconds = data.startTimeSeconds;
+    this.playerStart = { ...data.playerStart };
+    this.obstacles = data.obstacles;
+  },
+
+  /**
+   * Draws the space station floor, space window, walls, equipment, and emergency lights.
+   */
+  draw(ctx, canvasWidth, canvasHeight, elapsedSeconds, nearbyObj = null, discoveredClues = null) {
+    // 1. Metallic floor background
+    ctx.fillStyle = "#0b1324";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // 2. Pixel-art floor tile grid
+    const tileSize = 40;
+    ctx.strokeStyle = "#16233d";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= canvasWidth; x += tileSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvasHeight);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= canvasHeight; y += tileSize) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasWidth, y);
+      ctx.stroke();
+    }
+
+    // Subtle center floor hazard markings around the main console
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(290, 125, 220, 185);
+
+    // 3. Draw walls and station objects
+    for (const item of this.obstacles) {
+      if (item.type === "wall") {
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(item.x, item.y, item.width, item.height);
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(item.x + 1, item.y + 1, item.width - 2, item.height - 2);
+      } else {
+        const isNearby = nearbyObj && nearbyObj.id === item.id;
+        const isDiscovered = discoveredClues ? discoveredClues.has(item.id) : false;
+        this.drawStationObject(ctx, item, elapsedSeconds, isNearby, isDiscovered);
+      }
+    }
+
+    // 4. Space viewport window built into the top wall
+    this.drawSpaceWindow(ctx);
+
+    // 5. Airlock door visual on the bottom wall
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(350, 468, 100, 32);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(350, 469, 100, 30);
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "bold 10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("AIRLOCK", 400, 488);
+
+    // 6. Blinking red emergency lights in the room corners
+    this.drawEmergencyLights(ctx, elapsedSeconds);
+  },
+
+  drawSpaceWindow(ctx) {
+    const winX = 270;
+    const winY = 10;
+    const winW = 260;
+    const winH = 32;
+
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(winX, winY, winW, winH);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(winX, winY, winW, winH);
+
+    // Tiny stars visible outside the station
+    const stars = [
+      [290, 20], [325, 30], [360, 17], [405, 28],
+      [445, 19], [485, 31], [512, 22]
+    ];
+    ctx.fillStyle = "#e2e8f0";
+    for (const [sx, sy] of stars) {
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  },
+
+  drawStationObject(ctx, item, elapsedSeconds, isNearby, isDiscovered) {
+    // Base metallic casing
+    ctx.fillStyle = "#17253b";
+    ctx.fillRect(item.x, item.y, item.width, item.height);
+
+    // Highlight border when player is nearby, or by object type
+    if (isNearby) {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+    } else if (item.type === "terminal" || item.type === "console") {
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+    } else if (item.type === "panel") {
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+    } else {
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+    }
+    ctx.strokeRect(item.x, item.y, item.width, item.height);
+
+    // Glowing screen strip on terminals and console
+    if (item.type === "terminal" || item.type === "console") {
+      ctx.fillStyle = isDiscovered ? "#22c55e" : "#0ea5e9";
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 12);
+    } else if (item.type === "panel") {
+      // Blinking status LED on electrical panel (turns steady green once discovered)
+      if (isDiscovered) {
+        ctx.fillStyle = "#22c55e";
+      } else {
+        const blinkOn = Math.floor(elapsedSeconds * 2) % 2 === 0;
+        ctx.fillStyle = blinkOn ? "#ef4444" : "#7f1d1d";
+      }
+      ctx.fillRect(item.x + 12, item.y + 10, 10, 10);
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(item.x + 28, item.y + 10, 10, 10);
+    }
+
+    // Discovered checkmark badge on top-right corner of inspected clue objects
+    if (isDiscovered) {
+      ctx.fillStyle = "#22c55e";
+      ctx.font = "bold 11px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText("OK", item.x + item.width - 6, item.y + 18);
+    }
+
+    // Object label
+    ctx.fillStyle = isNearby ? "#fef08a" : "#cbd5e1";
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(item.label, item.x + item.width / 2, item.y + item.height - 10);
+  },
+
+  drawEmergencyLights(ctx, elapsedSeconds) {
+    const pulse = (Math.sin(elapsedSeconds * 4) + 1) / 2;
+    const glowAlpha = 0.08 + pulse * 0.16;
+
+    const corners = [
+      { x: 46, y: 66 },
+      { x: 754, y: 66 },
+      { x: 46, y: 454 },
+      { x: 754, y: 454 }
+    ];
+
+    for (const light of corners) {
+      ctx.fillStyle = `rgba(239, 68, 68, ${glowAlpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(light.x, light.y, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pulse > 0.5 ? "#ef4444" : "#991b1b";
+      ctx.beginPath();
+      ctx.arc(light.x, light.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+};
+
+console.log("[2/6] levels.js loaded");
