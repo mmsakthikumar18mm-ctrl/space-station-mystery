@@ -87,51 +87,56 @@ const UI = {
 
   drawInteractPrompt(ctx, obj, canvasWidth) {
     const text = `Press E to inspect ${obj.label}`;
-    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.font = "bold 13px system-ui, sans-serif";
     const textWidth = ctx.measureText(text).width;
-    const boxW = textWidth + 20;
-    const boxH = 24;
+    const boxW = textWidth + 24;
+    const boxH = 26;
 
     let boxX = obj.x + obj.width / 2 - boxW / 2;
     boxX = Math.max(12, Math.min(boxX, canvasWidth - boxW - 12));
-    const boxY = Math.max(58, obj.y - 30);
+    const boxY = Math.max(58, obj.y - 32);
 
-    ctx.fillStyle = "rgba(2, 6, 23, 0.92)";
+    ctx.fillStyle = "rgba(4, 10, 26, 0.94)";
     ctx.fillRect(boxX, boxY, boxW, boxH);
     ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2;
     ctx.strokeRect(boxX, boxY, boxW, boxH);
 
     ctx.fillStyle = "#fef08a";
     ctx.textAlign = "center";
-    ctx.fillText(text, boxX + boxW / 2, boxY + 16);
+    ctx.fillText(text, boxX + boxW / 2, boxY + 17);
   },
 
   drawMessageBox(ctx, messageData, canvasWidth, canvasHeight) {
     const boxX = 36;
     const boxW = canvasWidth - 72;
-    const boxH = 112;
-    const boxY = canvasHeight - boxH - 18;
+    const boxH = 124;
+    const boxY = canvasHeight - boxH - 16;
+    const accent = messageData.accentColor || "#38bdf8";
 
     // Dark sci-fi panel background
-    ctx.fillStyle = "rgba(6, 12, 28, 0.95)";
+    ctx.fillStyle = "rgba(6, 12, 28, 0.96)";
     ctx.fillRect(boxX, boxY, boxW, boxH);
-    ctx.strokeStyle = messageData.accentColor || "#38bdf8";
+    ctx.strokeStyle = accent;
     ctx.lineWidth = 2;
     ctx.strokeRect(boxX, boxY, boxW, boxH);
 
+    // Subtle header divider line
+    ctx.fillStyle = "rgba(148, 163, 184, 0.2)";
+    ctx.fillRect(boxX + 16, boxY + 32, boxW - 32, 1);
+
     // Header badge
-    ctx.fillStyle = messageData.accentColor || "#38bdf8";
+    ctx.fillStyle = accent;
     ctx.font = "bold 13px monospace";
     ctx.textAlign = "left";
-    ctx.fillText(messageData.title, boxX + 16, boxY + 24);
+    ctx.fillText(messageData.title, boxX + 16, boxY + 23);
 
     // Wrapped message lines
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#f1f5f9";
     ctx.font = "15px system-ui, sans-serif";
     const lines = this.wrapText(ctx, messageData.text, boxW - 32);
     lines.slice(0, 3).forEach((line, index) => {
-      ctx.fillText(line, boxX + 16, boxY + 50 + index * 20);
+      ctx.fillText(line, boxX + 16, boxY + 54 + index * 20);
     });
 
     // Dismiss hint
@@ -165,12 +170,12 @@ const UI = {
     ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    const cardW = 540;
-    const cardH = 260;
+    const cardW = 560;
+    const cardH = 266;
     const cardX = (canvasWidth - cardW) / 2;
-    const cardY = (canvasHeight - cardH) / 2 - 10;
+    const cardY = (canvasHeight - cardH) / 2 - 8;
 
-    ctx.fillStyle = "rgba(10, 18, 38, 0.96)";
+    ctx.fillStyle = "rgba(10, 18, 38, 0.97)";
     ctx.fillRect(cardX, cardY, cardW, cardH);
     ctx.strokeStyle = "#22c55e";
     ctx.lineWidth = 2.5;
@@ -179,18 +184,21 @@ const UI = {
     ctx.fillStyle = "#4ade80";
     ctx.font = "bold 26px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(SpaceLevel.completionTitle, canvasWidth / 2, cardY + 52);
+    ctx.fillText(SpaceLevel.completionTitle, canvasWidth / 2, cardY + 50);
 
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#f1f5f9";
     ctx.font = "15px system-ui, sans-serif";
-    ctx.fillText(SpaceLevel.completionSummary, canvasWidth / 2, cardY + 92);
+    const summaryLines = this.wrapText(ctx, SpaceLevel.completionSummary, cardW - 48);
+    summaryLines.slice(0, 2).forEach((line, index) => {
+      ctx.fillText(line, canvasWidth / 2, cardY + 86 + index * 20);
+    });
 
     ctx.fillStyle = "#7dd3fc";
     ctx.font = "bold 16px system-ui, sans-serif";
     ctx.fillText(
       `Score: ${state.score}   |   Time Remaining: ${this.formatTime(state.timeRemaining)}`,
       canvasWidth / 2,
-      cardY + 132
+      cardY + 134
     );
 
     ctx.fillStyle = "#94a3b8";
@@ -198,24 +206,35 @@ const UI = {
     const hintText = state.levelNumber === 1
       ? "Click 'Continue to Level 2' below (or press SPACE)"
       : "Click 'Play Again (Level 1)' below (or press SPACE)";
-    ctx.fillText(hintText, canvasWidth / 2, cardY + 165);
+    ctx.fillText(hintText, canvasWidth / 2, cardY + 166);
   },
 
   drawTimeExpiredOverlay(ctx, canvasWidth, canvasHeight) {
-    ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+    ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
+    const cardW = 480;
+    const cardH = 164;
+    const cardX = (canvasWidth - cardW) / 2;
+    const cardY = (canvasHeight - cardH) / 2;
+
+    ctx.fillStyle = "rgba(18, 10, 24, 0.97)";
+    ctx.fillRect(cardX, cardY, cardW, cardH);
     ctx.strokeStyle = "#ef4444";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(canvasWidth / 2 - 210, canvasHeight / 2 - 70, 420, 140);
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(cardX, cardY, cardW, cardH);
 
     ctx.fillStyle = "#f87171";
     ctx.font = "bold 26px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("TIME EXPIRED — POWER LOST", canvasWidth / 2, canvasHeight / 2 - 14);
+    ctx.fillText("TIME EXPIRED — POWER LOST", canvasWidth / 2, cardY + 60);
 
-    ctx.fillStyle = "#cbd5e1";
+    ctx.fillStyle = "#e2e8f0";
     ctx.font = "15px system-ui, sans-serif";
-    ctx.fillText("Click 'Restart Level' above to reset the mission.", canvasWidth / 2, canvasHeight / 2 + 24);
+    ctx.fillText("Station power failed before the malfunction was resolved.", canvasWidth / 2, cardY + 96);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "13px system-ui, sans-serif";
+    ctx.fillText("Click 'Restart Level' above to reset the mission.", canvasWidth / 2, cardY + 128);
   }
 };
