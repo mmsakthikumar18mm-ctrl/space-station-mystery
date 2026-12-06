@@ -219,6 +219,62 @@ Scripts are loaded in dependency order via `<script defer>` so the game works bo
 - **`assets/sounds/`** — Stores local sound effects or background audio files when added.
 - **`.gitkeep`** — Empty placeholder files inside `assets/images/` and `assets/sounds/` so Git preserves those directories until media files are added.
 
-## 14. Screenshots
+## 14. Game Architecture
+
+Space Station Mystery uses a lightweight, modular Vanilla JavaScript architecture where each file owns a single responsibility and communicates through clear global module objects (`Collision`, `SpaceLevel`, `Player`, `UI`, and `Game`).
+
+### 1. Main Game Loop (`js/game.js` — `Game`)
+- **Initialization (`Game.init(canvas)`):** Acquires the 2D Canvas rendering context, initializes `UI`, loads Level 1 via `Game.loadLevel(1, false)`, and starts the browser animation loop with `requestAnimationFrame`.
+- **Frame Timing (`Game.loop(timestamp)`):** Calculates `deltaTime` (elapsed seconds since the previous frame, clamped between `0` and `0.1` seconds so switching browser tabs never causes sudden time jumps), runs `Game.update(deltaTime)`, renders with `Game.draw()`, and schedules the next frame.
+- **State & Progression:** Holds central game state (`levelNumber`, `score`, `levelStartScore`, `timeRemaining`, `cluesFound`, `objective`, `isGameOver`, `isLevelComplete`, `discoveredClues`, `nearbyInteractable`, `activeMessage`, and `keys`) and orchestrates `tryInteract()`, `handleActionKey()`, `restartLevel()`, and `continueToNextLevel()`.
+
+### 2. Player Module (`js/player.js` — `Player`)
+- **Position & Hitbox:** Tracks the engineer's position (`x`, `y`), hitbox (`28×32`), movement speed (`200` px/s), facing direction (`up`, `down`, `left`, `right`), and walking animation timer (`walkTimer`).
+- **Movement & Wall Sliding (`Player.update`):** Reads active `WASD` / `Arrow` keys, normalizes diagonal speed using `Math.SQRT1_2`, and tests horizontal (`x`) and vertical (`y`) movement separately against `SpaceLevel.obstacles` via `Collision.hitsObstacle(...)` so the player slides cleanly along walls.
+- **Procedural Sprite (`Player.draw`):** Draws the shadow, animated boots, spacesuit, utility belt, helmet, and directional cyan visor directly on Canvas.
+
+### 3. Collision Detection Module (`js/collision.js` — `Collision`)
+- **Solid Obstacle Detection:** `rectsOverlap(a, b)` and `hitsObstacle(rect, obstacles)` perform fast Axis-Aligned Bounding Box (AABB) checks to block the player from walking through outer walls, bulkheads, terminals, and consoles.
+- **Interaction Proximity:** `distanceToRect(player, rect)` computes the distance from the player's center to the **nearest edge** of an object, and `findNearestInteractable(player, obstacles, 44)` returns the closest `interactable` object within `44px`.
+
+### 4. Level Management Module (`js/levels.js` — `LEVEL_DATA`, `SpaceLevel`)
+- **Level Data Registry (`LEVEL_DATA`):** Stores structured configurations for **Level 1 (Control Room)** and **Level 2 (Reactor Corridor)**—including start coordinates, timer duration (`120s`), objectives, walls, and interactive objects with clue/repeat/locked messages.
+- **Active Level Loader (`SpaceLevel.load(levelNum)`):** Populates `SpaceLevel` properties with the requested level's layout and objectives.
+- **Environment Rendering (`SpaceLevel.draw`):** Draws the tiled floor grid, space viewport window, airlock door, blinking corner emergency lights, and station equipment (highlighting nearby targets in yellow and marking collected clues in green with `OK`).
+
+### 5. UI Management Module (`js/ui.js` — `UI`)
+- **Cached DOM Updates (`UI.updateHUD(state)`):** Stores previously rendered HUD strings in `lastRendered` and updates `#hud-level`, `#hud-score`, `#hud-timer` (with `.timer-critical` under `30s`), `#hud-clues`, and `#hud-objective` only when a value changes.
+- **Overlay Controls (`UI.setContinueButton`):** Shows or hides the HTML **Continue** button overlay (`#level-complete-actions` / `#continue-btn`) when a level is finished.
+- **Canvas Overlays:** Renders the floating `"Press E to inspect ..."` prompt (`drawInteractPrompt`), word-wrapped diagnostic message panels (`drawMessageBox` + `wrapText`), the **Level Completed** summary card (`drawLevelCompleteOverlay`), and the **Time Expired** screen (`drawTimeExpiredOverlay`).
+
+### 6. How the JavaScript Files Work Together
+
+```text
+index.html (<script defer> load order)
+  1. js/collision.js  ──▶ Geometry & proximity helpers (Collision)
+  2. js/levels.js     ──▶ Maps, clues & room drawing (SpaceLevel)
+  3. js/player.js     ──▶ Engineer movement & sprite (Player)
+  4. js/ui.js         ──▶ DOM HUD caching & Canvas overlays (UI)
+  5. js/game.js       ──▶ Game loop, state & rules (Game)
+  6. js/main.js       ──▶ Starts Game.init(), binds keyboard & buttons
+
+Runtime Loop (each frame):
+  [js/main.js] keydown / keyup / click
+       │
+       ▼
+  [js/game.js] Game.update(deltaTime)
+       ├──▶ Updates countdown timer
+       ├──▶ Calls Player.update(...) ──▶ checks Collision.hitsObstacle(...)
+       ├──▶ Calls Collision.findNearestInteractable(...)
+       └──▶ Calls UI.updateHUD(state) (updates HTML DOM only on changes)
+       │
+       ▼
+  [js/game.js] Game.draw()
+       ├──▶ SpaceLevel.draw(...)  (room, equipment, highlights, OK badges)
+       ├──▶ Player.draw(...)      (animated engineer sprite)
+       └──▶ UI.draw*(...)         (prompt, clue box, or end-level overlay)
+```
+
+## 15. Screenshots
 
 > Screenshots will be added to `assets/images/` once final visual captures are taken.
