@@ -57,3 +57,18 @@ space-station-mystery/
 ## Screenshots
 
 > Screenshots will be added to `assets/images/` once the playable levels and HUD are completed.
+## Game Controls
+
+- Arrow Keys: Move the player
+- E: Interact with terminals
+- Space: Continue gameplay
+- Restart: Restart the current level
+
+## Game Features
+
+- Two playable levels
+- Countdown timer
+- Interactive terminals
+- Collision detection
+- Level progression
+- Restart functionality
