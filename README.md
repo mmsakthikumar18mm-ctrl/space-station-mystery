@@ -62,28 +62,48 @@ Emergency lights are flashing across **Orbital Sector 04**, station power is uns
 
 - **Restart Score Behavior:** Clicking **Restart Level** restores your score to the value you had when entering the current level (`0` in Level 1, or your carried-over score when restarting Level 2).
 
-## 6. Player Interactions
+## 6. Player Movement & Interaction Instructions
 
-1. **Proximity Detection (`44px` Range):** As you move around the room, the game continuously measures the distance from the engineer's center to the nearest edge of every interactive object (`Collision.findNearestInteractable`).
-2. **Visual Target Highlight:** When within range, the nearest object's border turns **bright yellow** and a floating prompt appears above it: **`Press E to inspect <OBJECT>`**.
-3. **Inspecting with `E`:** Pressing **`E`** opens an on-screen diagnostic message box at the bottom of the canvas:
-   - **New Clue (Green Border):** Increments **Clues Found**, adds **+100** points, turns the terminal screen/LED green with an **`OK`** badge, and updates the HUD **OBJECTIVE** once `3 / 3` clues are logged.
-   - **Already Logged Clue (Cyan Border):** Displays the `[Logged]` recap without changing your clue count or score.
-   - **Locked Console (Amber Border):** Inspecting `MAIN CORE` or `REACTOR` before collecting `3 / 3` clues explains how many clues are still needed.
-   - **Informational Crate (Slate Border):** Inspecting `SUPPLY` or `CELL BAY` displays helpful station flavor details.
-4. **Reading & Closing Messages:** While a diagnostic message box is open, player movement pauses so you don't walk away mid-read (while the countdown timer keeps running). Press **`Space`** or **`E`** to close the box and resume moving.
-5. **Level Completion & Continuation:** Inspecting the primary console with `3 / 3` clues opens the **Level Completed** overlay and reveals the **Continue to Level 2** button (or **Play Again (Level 1)** after Level 2), which can be clicked or activated with **`Space`**.
+### Player Movement Mechanics
+- **Speed & Smooth Control:** The engineer (`28×32` px hitbox) moves at **200 pixels per second** using frame-rate-independent delta timing (`deltaTime`).
+- **8-Directional Movement & Diagonal Normalization:** Holding two perpendicular keys (for example `W` + `D`) moves diagonally while scaling speed by `1 / √2` (`Math.SQRT1_2`), so diagonal movement is never faster than straight movement.
+- **Wall-Sliding Collision:** Horizontal (`x`) and vertical (`y`) movement are checked separately against room walls and station equipment (`Collision.hitsObstacle`), allowing the engineer to slide smoothly along edges instead of getting stuck.
+- **Visual Feedback:** The engineer's helmet visor faces your movement direction (showing the oxygen pack stripe when facing up), while boots and body bob gently while walking.
+- **Automatic Movement Pause:** Movement pauses while a diagnostic message box is open, when the timer expires, or when a level is completed. Switching browser tabs (`blur`) automatically clears held keys so the character never keeps moving unattended.
 
-## 7. Game Controls
+### Interaction Instructions
+1. **Move Within Range (`44px`):** Walk up to any side of an interactive terminal, electrical panel, console, or supply crate. The game calculates the distance from the engineer's center to the **nearest edge** of each object (`Collision.findNearestInteractable`).
+2. **Watch for the Visual Cue:** When in range, the object's border highlights in **bright yellow** and a floating prompt appears above it: **`Press E to inspect <OBJECT>`**.
+3. **Inspect with `E`:** Press **`E`** once to open the word-wrapped diagnostic message panel at the bottom of the canvas:
+   - **New Clue (Green Border):** Increments **Clues Found**, awards **+100** points, turns the terminal screen/LED green with an **`OK`** badge, and updates the HUD **OBJECTIVE** once `3 / 3` clues are discovered.
+   - **Already Logged Clue (Cyan Border):** Displays a `[Logged]` summary without adding duplicate clues or points.
+   - **Locked Console (Amber Border):** Inspecting `MAIN CORE` (Level 1) or `REACTOR` (Level 2) before finding `3 / 3` clues shows how many clues remain.
+   - **Informational Crate (Slate Border):** Inspecting `SUPPLY` or `CELL BAY` displays helpful station notes.
+4. **Close the Message Box:** Press **`Space`** or **`E`** to dismiss the message panel and resume movement.
+5. **Finish the Level:** Once `3 / 3` clues are collected, walk up to **`MAIN CORE`** (Level 1) or **`REACTOR`** (Level 2) and press **`E`** to trigger the **Level Completed** screen and unlock **Continue to Level 2** (or **Play Again (Level 1)**).
 
-| Key / Input | Action | Notes |
+## 7. Complete Keyboard & Mouse Controls Reference
+
+### Keyboard Controls
+
+| Key | Primary Action | Context / Technical Behavior |
 |---|---|---|
-| **W / A / S / D** or **Arrow Keys** | Move the engineer across the room | Works with Caps Lock on or off; Arrow keys will not scroll the page |
-| **E** | Interact with nearby terminals, panels, consoles, or crates | Works when close to an object (yellow highlight + prompt visible); also closes open messages |
-| **Space** | Close diagnostic message boxes or advance after completing a level | Also triggers Continue on level completion |
-| **Mouse Click (on Canvas)** | Focus the game screen for keyboard input | Click inside `#gameCanvas` if keyboard input stops responding |
-| **Restart Level** Button | Reset the current level's timer, clues, and player position | Resets countdown (`02:00`), clues (`0 / 3`), and level score |
-| **Continue to Level 2** Button | Advance to the next sector | Appears on the Level 1 completion screen (also triggered with `Space`) |
+| **W** or **ArrowUp** | Move Up | Moves the engineer north; `ArrowUp` prevents page scrolling |
+| **S** or **ArrowDown** | Move Down | Moves the engineer south; `ArrowDown` prevents page scrolling |
+| **A** or **ArrowLeft** | Move Left | Moves the engineer west; `ArrowLeft` prevents page scrolling |
+| **D** or **ArrowRight** | Move Right | Moves the engineer east; `ArrowRight` prevents page scrolling |
+| **E** | Interact / Close Message | Single-press action (`!event.repeat`) to inspect nearby objects or close an open message box |
+| **Space** | Close Message / Continue | Single-press action (`!event.repeat`, prevents page scroll) to close a message box or advance on level completion |
+
+- **Case-Insensitive Letters:** Single-character keys (`W`, `A`, `S`, `D`, `E`) are normalized to lowercase automatically, so controls work identically whether **Caps Lock** is on or off.
+
+### Mouse Interactions
+
+| Target | Mouse Action | Behavior |
+|---|---|---|
+| **Game Canvas (`#gameCanvas`)** | Left-click anywhere on the canvas | Focuses the canvas (`tabindex="0"`) so keyboard controls respond immediately |
+| **Restart Level (`#restart-btn`)** | Click button | Resets the current level's timer (`02:00`), clues (`0 / 3`), player position, and level score, then blurs the button and refocuses the canvas |
+| **Continue to Level 2 / Play Again (`#continue-btn`)** | Click button (when visible on Level Completed screen) | Unlocks Level 2 after Level 1 (or restarts from Level 1 after Level 2), then blurs the button and refocuses the canvas |
 
 ## 8. How to Play
 
