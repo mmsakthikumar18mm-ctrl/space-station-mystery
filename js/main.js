@@ -18,6 +18,15 @@ function startSpaceStationGame() {
   const levelsBtn = document.getElementById("levels-btn");
   const closeLevelsBtn = document.getElementById("close-levels-btn");
   const muteBtn = document.getElementById("mute-btn");
+  const menuBtn = document.getElementById("menu-btn");
+  const menuPlayBtn = document.getElementById("menu-play-btn");
+  const menuLevelsBtn = document.getElementById("menu-levels-btn");
+  const menuSettingsBtn = document.getElementById("menu-settings-btn");
+  const menuHowtoBtn = document.getElementById("menu-howto-btn");
+  const closeSettingsBtn = document.getElementById("close-settings-btn");
+  const settingsMuteBtn = document.getElementById("settings-mute-btn");
+  const settingsResetBtn = document.getElementById("settings-reset-btn");
+  const closeHowtoBtn = document.getElementById("close-howto-btn");
 
   if (!canvas) {
     console.error("Could not find #gameCanvas element.");
@@ -50,12 +59,22 @@ function startSpaceStationGame() {
 
     const key = normalizeKeyName(event.key);
 
-    if (key === "Escape" && UI.isLevelSelectOpen()) {
-      Game.closeLevelSelect();
-      return;
+    if (key === "Escape") {
+      if (UI.isLevelSelectOpen()) {
+        Game.closeLevelSelect();
+        return;
+      }
+      if (UI.isSettingsOpen()) {
+        UI.toggleSettings(false);
+        return;
+      }
+      if (UI.isHowToOpen()) {
+        UI.toggleHowTo(false);
+        return;
+      }
     }
 
-    if (UI.isLevelSelectOpen()) {
+    if (UI.isLevelSelectOpen() || UI.isMainMenuOpen() || UI.isSettingsOpen() || UI.isHowToOpen()) {
       return;
     }
 
@@ -79,12 +98,22 @@ function startSpaceStationGame() {
   window.addEventListener("keyup", (event) => {
     const key = normalizeKeyName(event.key);
 
-    if (key === "Escape" && UI.isLevelSelectOpen()) {
-      Game.closeLevelSelect();
-      return;
+    if (key === "Escape") {
+      if (UI.isLevelSelectOpen()) {
+        Game.closeLevelSelect();
+        return;
+      }
+      if (UI.isSettingsOpen()) {
+        UI.toggleSettings(false);
+        return;
+      }
+      if (UI.isHowToOpen()) {
+        UI.toggleHowTo(false);
+        return;
+      }
     }
 
-    if (UI.isLevelSelectOpen()) {
+    if (UI.isLevelSelectOpen() || UI.isMainMenuOpen() || UI.isSettingsOpen() || UI.isHowToOpen()) {
       return;
     }
     Game.setKey(key, false);
@@ -131,9 +160,76 @@ function startSpaceStationGame() {
     muteBtn.addEventListener("click", () => {
       if (typeof GameAudio !== "undefined") {
         GameAudio.toggleMute();
+        if (settingsMuteBtn) {
+          settingsMuteBtn.textContent = GameAudio.isMuted ? "Sound: OFF" : "Sound: ON";
+        }
       }
       muteBtn.blur();
       canvas.focus();
+    });
+  }
+
+  // Main Menu, Settings, and How to Play buttons
+  if (menuBtn) {
+    menuBtn.addEventListener("click", () => {
+      Game.clearKeys();
+      UI.toggleMainMenu(true);
+      menuBtn.blur();
+    });
+  }
+
+  if (menuPlayBtn) {
+    menuPlayBtn.addEventListener("click", () => {
+      Game.startFromMenu();
+    });
+  }
+
+  if (menuLevelsBtn) {
+    menuLevelsBtn.addEventListener("click", () => {
+      Game.openLevelSelect();
+    });
+  }
+
+  if (menuSettingsBtn) {
+    menuSettingsBtn.addEventListener("click", () => {
+      if (settingsMuteBtn && typeof GameAudio !== "undefined") {
+        settingsMuteBtn.textContent = GameAudio.isMuted ? "Sound: OFF" : "Sound: ON";
+      }
+      UI.toggleSettings(true);
+    });
+  }
+
+  if (closeSettingsBtn) {
+    closeSettingsBtn.addEventListener("click", () => {
+      UI.toggleSettings(false);
+    });
+  }
+
+  if (settingsMuteBtn) {
+    settingsMuteBtn.addEventListener("click", () => {
+      if (typeof GameAudio !== "undefined") {
+        GameAudio.toggleMute();
+        settingsMuteBtn.textContent = GameAudio.isMuted ? "Sound: OFF" : "Sound: ON";
+      }
+    });
+  }
+
+  if (settingsResetBtn) {
+    settingsResetBtn.addEventListener("click", () => {
+      Game.resetProgress();
+      UI.toggleSettings(false);
+    });
+  }
+
+  if (menuHowtoBtn) {
+    menuHowtoBtn.addEventListener("click", () => {
+      UI.toggleHowTo(true);
+    });
+  }
+
+  if (closeHowtoBtn) {
+    closeHowtoBtn.addEventListener("click", () => {
+      UI.toggleHowTo(false);
     });
   }
 

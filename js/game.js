@@ -51,6 +51,7 @@ const Game = {
       GameAudio.init();
     }
     this.loadLevel(1, false);
+    UI.toggleMainMenu(true);
 
     // Start the 60fps animation/game loop
     this.lastTimestamp = performance.now();
@@ -179,7 +180,27 @@ const Game = {
       return;
     }
     this.closeLevelSelect();
+    UI.toggleMainMenu(false);
     this.loadLevel(levelNumber, false);
+  },
+
+  startFromMenu() {
+    const prog = this.getProgression();
+    const targetLevel = Math.max(1, Math.min(this.TOTAL_LEVELS, prog.unlockedLevel || 1));
+    UI.toggleMainMenu(false);
+    this.loadLevel(targetLevel, false);
+    if (this.canvas) {
+      this.canvas.focus();
+    }
+  },
+
+  resetProgress() {
+    try {
+      localStorage.removeItem(this.STORAGE_KEY);
+    } catch (err) {
+      console.warn("Could not reset progression:", err);
+    }
+    this.loadLevel(1, false);
   },
 
   setKey(key, isPressed) {
@@ -396,7 +417,14 @@ const Game = {
   update(deltaTime) {
     this.state.elapsedSeconds += deltaTime;
 
-    if (this.state.isGameOver || this.state.isLevelComplete || UI.isLevelSelectOpen()) {
+    if (
+      this.state.isGameOver ||
+      this.state.isLevelComplete ||
+      UI.isLevelSelectOpen() ||
+      UI.isMainMenuOpen() ||
+      UI.isSettingsOpen() ||
+      UI.isHowToOpen()
+    ) {
       return;
     }
 

@@ -19,6 +19,9 @@
       </div>
 
       <div class="header-actions">
+        <button id="menu-btn" class="sci-btn sci-btn-secondary" type="button">
+          Menu
+        </button>
         <button id="mute-btn" class="sci-btn sci-btn-secondary" type="button">
           Sound: ON
         </button>
@@ -77,6 +80,58 @@
         <button id="continue-btn" class="sci-btn sci-btn-primary" type="button">
           Continue to Level 2
         </button>
+      </div>
+
+      <!-- Main Menu Overlay -->
+      <div id="main-menu-overlay" class="main-menu-overlay" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
+        <div class="main-menu-bg" aria-hidden="true"></div>
+        <div class="main-menu-card">
+          <p class="main-menu-badge">ORBITAL SECTOR 04 // EMERGENCY</p>
+          <h2 id="main-menu-title" class="main-menu-title">SPACE STATION MYSTERY</h2>
+          <p class="main-menu-subtitle">Diagnose malfunctions, restore life support, and prevent reactor meltdown.</p>
+          <div class="main-menu-actions">
+            <button id="menu-play-btn" class="sci-btn sci-btn-primary" type="button">Play Game</button>
+            <button id="menu-levels-btn" class="sci-btn sci-btn-secondary" type="button">Level Selection</button>
+            <button id="menu-settings-btn" class="sci-btn sci-btn-secondary" type="button">Settings</button>
+            <button id="menu-howto-btn" class="sci-btn sci-btn-secondary" type="button">How to Play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="settings-modal" class="level-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="level-modal-card">
+          <div class="level-modal-header">
+            <h2 id="settings-modal-title" class="level-modal-title">Settings</h2>
+            <button id="close-settings-btn" class="sci-btn sci-btn-secondary" type="button">Close</button>
+          </div>
+          <div class="settings-list">
+            <div class="settings-row">
+              <span>Audio (Music &amp; SFX)</span>
+              <button id="settings-mute-btn" class="sci-btn sci-btn-secondary" type="button">Sound: ON</button>
+            </div>
+            <div class="settings-row">
+              <span>Saved Mission Progress</span>
+              <button id="settings-reset-btn" class="sci-btn sci-btn-danger" type="button">Reset Progress</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Modal -->
+      <div id="howto-modal" class="level-modal" hidden role="dialog" aria-modal="true" aria-labelledby="howto-modal-title">
+        <div class="level-modal-card">
+          <div class="level-modal-header">
+            <h2 id="howto-modal-title" class="level-modal-title">How to Play</h2>
+            <button id="close-howto-btn" class="sci-btn sci-btn-secondary" type="button">Close</button>
+          </div>
+          <ul class="howto-list">
+            <li><strong>Move:</strong> Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>Arrow Keys</kbd>, or the mobile D-pad.</li>
+            <li><strong>Inspect / Interact:</strong> Press <kbd>E</kbd> (or tap <em>Inspect</em>) near terminals, valves, switches, keycards, or refill stations.</li>
+            <li><strong>Confirm / Continue:</strong> Press <kbd>Space</kbd> to close messages or advance after completing a level.</li>
+            <li><strong>Objectives:</strong> Complete all sector tasks before the countdown timer, Oxygen (Level 3), or Energy (Level 5) runs out.</li>
+          </ul>
+        </div>
       </div>
 
       <div id="level-select-modal" class="level-modal" hidden role="dialog" aria-modal="true" aria-labelledby="level-modal-title">

@@ -14,6 +14,13 @@ const UI = {
   continueBtnEl: null,
   levelModalEl: null,
   levelGridEl: null,
+  mainMenuEl: null,
+  settingsModalEl: null,
+  howtoModalEl: null,
+  hudStatsEl: null,
+  hudObjectiveEl: null,
+  controlsBarEl: null,
+  restartBtnEl: null,
   resourceCardEl: null,
   resourceLabelEl: null,
   resourceValueEl: null,
@@ -29,6 +36,13 @@ const UI = {
     this.continueBtnEl = document.getElementById("continue-btn");
     this.levelModalEl = document.getElementById("level-select-modal");
     this.levelGridEl = document.getElementById("level-select-grid");
+    this.mainMenuEl = document.getElementById("main-menu-overlay");
+    this.settingsModalEl = document.getElementById("settings-modal");
+    this.howtoModalEl = document.getElementById("howto-modal");
+    this.hudStatsEl = document.querySelector(".hud-stats");
+    this.hudObjectiveEl = document.querySelector(".hud-objective");
+    this.controlsBarEl = document.querySelector(".controls-bar");
+    this.restartBtnEl = document.getElementById("restart-btn");
     this.resourceCardEl = document.getElementById("hud-resource-card");
     this.resourceLabelEl = document.getElementById("hud-resource-label");
     this.resourceValueEl = document.getElementById("hud-resource-value");
@@ -127,6 +141,40 @@ const UI = {
       return;
     }
     this.levelModalEl.hidden = !visible;
+  },
+
+  isMainMenuOpen() {
+    return Boolean(this.mainMenuEl && !this.mainMenuEl.hidden);
+  },
+
+  toggleMainMenu(visible) {
+    if (this.mainMenuEl) {
+      this.mainMenuEl.hidden = !visible;
+    }
+    if (this.hudStatsEl) this.hudStatsEl.hidden = visible;
+    if (this.hudObjectiveEl) this.hudObjectiveEl.hidden = visible;
+    if (this.controlsBarEl) this.controlsBarEl.hidden = visible;
+    if (this.restartBtnEl) this.restartBtnEl.hidden = visible;
+  },
+
+  isSettingsOpen() {
+    return Boolean(this.settingsModalEl && !this.settingsModalEl.hidden);
+  },
+
+  toggleSettings(visible) {
+    if (this.settingsModalEl) {
+      this.settingsModalEl.hidden = !visible;
+    }
+  },
+
+  isHowToOpen() {
+    return Boolean(this.howtoModalEl && !this.howtoModalEl.hidden);
+  },
+
+  toggleHowTo(visible) {
+    if (this.howtoModalEl) {
+      this.howtoModalEl.hidden = !visible;
+    }
   },
 
   renderLevelSelect(levelsMeta, progression, currentLevel, onSelect) {
