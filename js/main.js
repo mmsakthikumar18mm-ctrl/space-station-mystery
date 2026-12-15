@@ -15,6 +15,8 @@ function startSpaceStationGame() {
   const canvas = document.getElementById("gameCanvas");
   const restartBtn = document.getElementById("restart-btn");
   const continueBtn = document.getElementById("continue-btn");
+  const levelsBtn = document.getElementById("levels-btn");
+  const closeLevelsBtn = document.getElementById("close-levels-btn");
 
   if (!canvas) {
     console.error("Could not find #gameCanvas element.");
@@ -38,6 +40,15 @@ function startSpaceStationGame() {
 
     const key = normalizeKeyName(event.key);
 
+    if (key === "Escape" && UI.isLevelSelectOpen()) {
+      Game.closeLevelSelect();
+      return;
+    }
+
+    if (UI.isLevelSelectOpen()) {
+      return;
+    }
+
     if (
       key === "ArrowUp" ||
       key === "ArrowDown" ||
@@ -57,6 +68,15 @@ function startSpaceStationGame() {
 
   window.addEventListener("keyup", (event) => {
     const key = normalizeKeyName(event.key);
+
+    if (key === "Escape" && UI.isLevelSelectOpen()) {
+      Game.closeLevelSelect();
+      return;
+    }
+
+    if (UI.isLevelSelectOpen()) {
+      return;
+    }
     Game.setKey(key, false);
   });
 
@@ -80,6 +100,20 @@ function startSpaceStationGame() {
       Game.continueToNextLevel();
       continueBtn.blur();
       canvas.focus();
+    });
+  }
+
+  // Wire up the Levels button and modal close button
+  if (levelsBtn) {
+    levelsBtn.addEventListener("click", () => {
+      Game.openLevelSelect();
+      levelsBtn.blur();
+    });
+  }
+
+  if (closeLevelsBtn) {
+    closeLevelsBtn.addEventListener("click", () => {
+      Game.closeLevelSelect();
     });
   }
 }

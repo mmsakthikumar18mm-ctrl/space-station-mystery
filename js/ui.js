@@ -12,6 +12,8 @@ const UI = {
   objectiveEl: null,
   completeActionsEl: null,
   continueBtnEl: null,
+  levelModalEl: null,
+  levelGridEl: null,
   lastRendered: null,
 
   init() {
@@ -22,6 +24,8 @@ const UI = {
     this.objectiveEl = document.getElementById("hud-objective");
     this.completeActionsEl = document.getElementById("level-complete-actions");
     this.continueBtnEl = document.getElementById("continue-btn");
+    this.levelModalEl = document.getElementById("level-select-modal");
+    this.levelGridEl = document.getElementById("level-select-grid");
     this.lastRendered = {
       level: "",
       score: "",
@@ -40,7 +44,8 @@ const UI = {
   },
 
   updateHUD(state) {
-    const levelText = `${state.levelNumber} / 2`;
+    const totalLevels = typeof Game !== "undefined" ? Game.TOTAL_LEVELS : 5;
+    const levelText = `${state.levelNumber} / ${totalLevels}`;
     const scoreText = String(state.score);
     const timerText = this.formatTime(state.timeRemaining);
     const isCritical = state.timeRemaining <= 30;
@@ -82,6 +87,57 @@ const UI = {
     this.completeActionsEl.hidden = !visible;
     if (this.continueBtnEl) {
       this.continueBtnEl.textContent = label;
+    }
+  },
+
+  isLevelSelectOpen() {
+    return Boolean(this.levelModalEl && !this.levelModalEl.hidden);
+  },
+
+  toggleLevelSelect(visible) {
+    if (!this.levelModalEl) {
+      return;
+    }
+    this.levelModalEl.hidden = !visible;
+  },
+
+  renderLevelSelect(levelsMeta, progression, currentLevel, onSelect) {
+    if (!this.levelGridEl) {
+      return;
+    }
+    this.levelGridEl.innerHTML = "";
+
+    for (const meta of levelsMeta) {
+      const isUnlocked = meta.levelNumber <= progression.unlockedLevel && meta.playable;
+      const bestScore = progression.bestScores[meta.levelNumber] || 0;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "level-card";
+      if (meta.levelNumber === currentLevel) {
+        card.classList.add("is-current");
+      }
+      card.disabled = !isUnlocked;
+
+      const statusText = !meta.playable
+        ? "Coming Soon"
+        : isUnlocked
+          ? (meta.levelNumber < progression.unlockedLevel ? "Cleared" : "Unlocked")
+          : "Locked";
+
+      card.innerHTML = `
+        <div class="level-card-top">
+          <span>Level ${meta.levelNumber}</span>
+          <span class="level-card-status">${statusText}</span>
+        </div>
+        <div class="level-card-name">${meta.title}</div>
+        <div class="level-card-desc">${meta.summary}</div>
+        <div class="level-card-score">Best Score: ${bestScore}</div>
+      `;
+
+      if (isUnlocked) {
+        card.addEventListener("click", () => onSelect(meta.levelNumber));
+      }
+      this.levelGridEl.appendChild(card);
     }
   },
 

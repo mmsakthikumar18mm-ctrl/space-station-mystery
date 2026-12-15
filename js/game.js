@@ -5,6 +5,8 @@
  */
 
 const Game = {
+  TOTAL_LEVELS: 5,
+  STORAGE_KEY: "space_station_mystery_progress_v1",
   canvas: null,
   ctx: null,
   lastTimestamp: 0,
@@ -77,11 +79,87 @@ const Game = {
       return;
     }
 
-    if (this.state.levelNumber === 1) {
-      this.loadLevel(2, true);
+    const nextLevel = this.state.levelNumber + 1;
+    const nextMeta = this.getLevelsMeta().find((m) => m.levelNumber === nextLevel);
+    if (nextMeta && nextMeta.playable) {
+      this.loadLevel(nextLevel, true);
     } else {
       this.loadLevel(1, false);
     }
+  },
+
+  getProgression() {
+    try {
+      const raw = localStorage.getItem(this.STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          unlockedLevel: Math.max(1, Math.min(this.TOTAL_LEVELS, Number(parsed.unlockedLevel) || 1)),
+          bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {}
+        };
+      }
+    } catch (err) {
+      console.warn("Could not read saved progression:", err);
+    }
+    return { unlockedLevel: 1, bestScores: {} };
+  },
+
+  saveProgression(progression) {
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(progression));
+    } catch (err) {
+      console.warn("Could not save progression:", err);
+    }
+  },
+
+  recordLevelCompletion(levelNumber, score) {
+    const prog = this.getProgression();
+    if (levelNumber >= prog.unlockedLevel && levelNumber < this.TOTAL_LEVELS) {
+      prog.unlockedLevel = levelNumber + 1;
+    }
+    const prevBest = Number(prog.bestScores[levelNumber]) || 0;
+    if (score > prevBest) {
+      prog.bestScores[levelNumber] = score;
+    }
+    this.saveProgression(prog);
+  },
+
+  getLevelsMeta() {
+    return [
+      { levelNumber: 1, title: "First Mystery", summary: "Find 3 clues in the Control Room and inspect MAIN CORE.", playable: true },
+      { levelNumber: 2, title: "Power Grid Failure", summary: "Investigate the Reactor Corridor and restore power.", playable: true },
+      { levelNumber: 3, title: "Oxygen Crisis", summary: "Manage oxygen, find leaking pipes and repair valves.", playable: false },
+      { levelNumber: 4, title: "Security Lockdown", summary: "Collect keycards, unlock doors and avoid laser hazards.", playable: false },
+      { levelNumber: 5, title: "Final Core Meltdown", summary: "Repair the reactor using multiple objectives and limited energy.", playable: false }
+    ];
+  },
+
+  openLevelSelect() {
+    this.clearKeys();
+    UI.renderLevelSelect(
+      this.getLevelsMeta(),
+      this.getProgression(),
+      this.state.levelNumber,
+      (levelNum) => this.selectLevel(levelNum)
+    );
+    UI.toggleLevelSelect(true);
+  },
+
+  closeLevelSelect() {
+    UI.toggleLevelSelect(false);
+    if (this.canvas) {
+      this.canvas.focus();
+    }
+  },
+
+  selectLevel(levelNumber) {
+    const prog = this.getProgression();
+    const meta = this.getLevelsMeta().find((m) => m.levelNumber === levelNumber);
+    if (!meta || !meta.playable || levelNumber > prog.unlockedLevel) {
+      return;
+    }
+    this.closeLevelSelect();
+    this.loadLevel(levelNumber, false);
   },
 
   setKey(key, isPressed) {
@@ -169,10 +247,13 @@ const Game = {
         this.state.isLevelComplete = true;
         this.state.activeMessage = null;
         this.clearKeys();
+        this.recordLevelCompletion(this.state.levelNumber, this.state.score);
         UI.updateHUD(this.state);
 
-        const nextLabel = this.state.levelNumber === 1
-          ? "Continue to Level 2"
+        const nextLevel = this.state.levelNumber + 1;
+        const nextMeta = this.getLevelsMeta().find((m) => m.levelNumber === nextLevel);
+        const nextLabel = nextMeta && nextMeta.playable
+          ? `Continue to Level ${nextLevel}`
           : "Play Again (Level 1)";
         UI.setContinueButton(true, nextLabel);
       }
@@ -191,7 +272,7 @@ const Game = {
   update(deltaTime) {
     this.state.elapsedSeconds += deltaTime;
 
-    if (this.state.isGameOver || this.state.isLevelComplete) {
+    if (this.state.isGameOver || this.state.isLevelComplete || UI.isLevelSelectOpen()) {
       return;
     }
 

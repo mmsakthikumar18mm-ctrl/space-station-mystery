@@ -19,6 +19,9 @@
       </div>
 
       <div class="header-actions">
+        <button id="levels-btn" class="sci-btn sci-btn-secondary" type="button">
+          Levels
+        </button>
         <button id="restart-btn" class="sci-btn sci-btn-danger" type="button">
           Restart Level
         </button>
@@ -66,6 +69,16 @@
         <button id="continue-btn" class="sci-btn sci-btn-primary" type="button">
           Continue to Level 2
         </button>
+      </div>
+
+      <div id="level-select-modal" class="level-modal" hidden role="dialog" aria-modal="true" aria-labelledby="level-modal-title">
+        <div class="level-modal-card">
+          <div class="level-modal-header">
+            <h2 id="level-modal-title" class="level-modal-title">Mission Sector Select</h2>
+            <button id="close-levels-btn" class="sci-btn sci-btn-secondary" type="button">Close</button>
+          </div>
+          <div id="level-select-grid" class="level-select-grid"></div>
+        </div>
       </div>
     </main>
 
