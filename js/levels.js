@@ -314,6 +314,110 @@ const LEVEL_DATA = {
         lockedText: "LIFE CORE: Locked. Seal all 3 leaking valves (VALVE 1, VALVE 2, VALVE 3) first."
       }
     ]
+  },
+
+  4: {
+    levelNumber: 4,
+    title: "Security Lockdown",
+    totalClues: 2,
+    objective: "Find RED CARD & BLUE CARD (press E) to unlock security doors, avoid lasers, and reach SECURITY TERM.",
+    readyObjective: "All keycards acquired! Access SECURITY TERM inside the central vault (press E).",
+    completionTitle: "LEVEL 4 COMPLETED!",
+    completionSummary: "Security Lockdown Lifted: Central vault overridden.",
+    startTimeSeconds: 105,
+    playerStart: { x: 384, y: 400 },
+    lasers: [
+      { x: 204, y: 320, width: 150, height: 10, period: 3.0, activeDuration: 1.5, phase: 0 },
+      { x: 540, y: 240, width: 180, height: 10, period: 3.0, activeDuration: 1.5, phase: 1.5 }
+    ],
+    obstacles: [
+      // Outer station walls
+      { x: 0, y: 0, width: 800, height: 52, type: "wall", label: "" },
+      { x: 0, y: 468, width: 800, height: 32, type: "wall", label: "" },
+      { x: 0, y: 0, width: 32, height: 500, type: "wall", label: "" },
+      { x: 768, y: 0, width: 32, height: 500, type: "wall", label: "" },
+
+      // Central Security Vault walls
+      { x: 260, y: 52, width: 24, height: 150, type: "wall", label: "" },
+      { x: 516, y: 52, width: 24, height: 150, type: "wall", label: "" },
+      { x: 260, y: 202, width: 95, height: 24, type: "wall", label: "" },
+      { x: 445, y: 202, width: 95, height: 24, type: "wall", label: "" },
+
+      // West wing divider wall
+      { x: 180, y: 270, width: 24, height: 198, type: "wall", label: "" },
+
+      // Locked Security Doors
+      {
+        id: "red_door",
+        x: 32,
+        y: 270,
+        width: 148,
+        height: 24,
+        type: "door",
+        doorColor: "red",
+        label: "RED DOOR",
+        isDoor: true,
+        interactable: false
+      },
+      {
+        id: "blue_door",
+        x: 355,
+        y: 202,
+        width: 90,
+        height: 24,
+        type: "door",
+        doorColor: "blue",
+        label: "BLUE DOOR",
+        isDoor: true,
+        interactable: false
+      },
+
+      // Keycards
+      {
+        id: "red_keycard",
+        x: 640,
+        y: 375,
+        width: 56,
+        height: 36,
+        type: "keycard",
+        keycardColor: "red",
+        label: "RED CARD",
+        interactable: true,
+        isClue: true,
+        isKeycard: true,
+        clueText: "RED KEYCARD acquired! The Red Security Door in the West wing is now unlocked.",
+        repeatText: "RED CARD [Collected]: Red Security Door unlocked."
+      },
+      {
+        id: "blue_keycard",
+        x: 80,
+        y: 110,
+        width: 56,
+        height: 36,
+        type: "keycard",
+        keycardColor: "blue",
+        label: "BLUE CARD",
+        interactable: true,
+        isClue: true,
+        isKeycard: true,
+        clueText: "BLUE KEYCARD acquired! The Blue Vault Door is now unlocked. Access SECURITY TERM!",
+        repeatText: "BLUE CARD [Collected]: Blue Vault Door unlocked."
+      },
+
+      // Final Security Terminal
+      {
+        id: "security_term",
+        x: 330,
+        y: 100,
+        width: 140,
+        height: 52,
+        type: "console",
+        label: "SECURITY TERM",
+        interactable: true,
+        isFinalObjective: true,
+        lockedText: "SECURITY TERM: Locked. Collect RED CARD and BLUE CARD first."
+      }
+    ]
   }
 };
 
@@ -330,6 +434,7 @@ const SpaceLevel = {
   oxygenDrainRate: 0,
   playerStart: { x: 384, y: 240 },
   obstacles: LEVEL_DATA[1].obstacles,
+  lasers: [],
 
   load(levelNum) {
     const data = LEVEL_DATA[levelNum] || LEVEL_DATA[1];
@@ -344,7 +449,8 @@ const SpaceLevel = {
     this.usesOxygen = Boolean(data.usesOxygen);
     this.oxygenDrainRate = data.oxygenDrainRate || 0;
     this.playerStart = { ...data.playerStart };
-    this.obstacles = data.obstacles;
+    this.obstacles = data.obstacles.map((o) => ({ ...o }));
+    this.lasers = data.lasers ? data.lasers.map((l) => ({ ...l })) : [];
   },
 
   /**
@@ -409,6 +515,21 @@ const SpaceLevel = {
 
     // 6. Blinking red emergency lights in the room corners
     this.drawEmergencyLights(ctx, elapsedSeconds);
+
+    // 7. Pulsing laser hazards (Level 4+)
+    for (const laser of this.lasers) {
+      const cycle = (elapsedSeconds + laser.phase) % laser.period;
+      const isActive = cycle < laser.activeDuration;
+      if (isActive) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.88)";
+        ctx.fillRect(laser.x, laser.y, laser.width, laser.height);
+        ctx.fillStyle = "#fecaca";
+        ctx.fillRect(laser.x, laser.y + 3, laser.width, Math.max(2, laser.height - 6));
+      } else {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.18)";
+        ctx.fillRect(laser.x, laser.y + 3, laser.width, 2);
+      }
+    }
   },
 
   drawSpaceWindow(ctx) {
@@ -446,6 +567,12 @@ const SpaceLevel = {
     } else if (item.type === "terminal" || item.type === "console") {
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
+    } else if (item.type === "door") {
+      ctx.fillStyle = item.doorColor === "red" ? "#991b1b" : "#1e40af";
+      ctx.fillRect(item.x + 4, item.y + 4, item.width - 8, item.height - 8);
+    } else if (item.type === "keycard") {
+      ctx.fillStyle = item.keycardColor === "red" ? "#ef4444" : "#3b82f6";
+      ctx.fillRect(item.x + 8, item.y + 8, item.width - 16, 12);
     } else if (item.type === "o2_station") {
       // Bright cyan O2 tank bar
       ctx.fillStyle = "#06b6d4";
@@ -478,6 +605,12 @@ const SpaceLevel = {
     if (item.type === "terminal" || item.type === "console") {
       ctx.fillStyle = isDiscovered ? "#22c55e" : "#0ea5e9";
       ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 12);
+    } else if (item.type === "door") {
+      ctx.fillStyle = item.doorColor === "red" ? "#991b1b" : "#1e40af";
+      ctx.fillRect(item.x + 4, item.y + 4, item.width - 8, item.height - 8);
+    } else if (item.type === "keycard") {
+      ctx.fillStyle = item.keycardColor === "red" ? "#ef4444" : "#3b82f6";
+      ctx.fillRect(item.x + 8, item.y + 8, item.width - 16, 12);
     } else if (item.type === "o2_station") {
       // Bright cyan O2 tank bar
       ctx.fillStyle = "#06b6d4";

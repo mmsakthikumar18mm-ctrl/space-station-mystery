@@ -22,6 +22,7 @@ const Game = {
     activatedSwitches: new Set(),
     usesOxygen: false,
     oxygen: 100,
+    laserHitCooldown: 0,
     gameOverReason: "",
     objective: "",
     isGameOver: false,
@@ -65,6 +66,7 @@ const Game = {
     this.state.activatedSwitches = new Set();
     this.state.usesOxygen = SpaceLevel.usesOxygen;
     this.state.oxygen = 100;
+    this.state.laserHitCooldown = 0;
     this.state.gameOverReason = "";
     this.state.objective = SpaceLevel.objective;
     this.state.isGameOver = false;
@@ -139,7 +141,7 @@ const Game = {
       { levelNumber: 1, title: "First Mystery", summary: "Find 3 clues in the Control Room and inspect MAIN CORE.", playable: true },
       { levelNumber: 2, title: "Power Grid Failure", summary: "Investigate the Reactor Corridor and restore power.", playable: true },
       { levelNumber: 3, title: "Oxygen Crisis", summary: "Manage oxygen, find leaking pipes and repair valves.", playable: true },
-      { levelNumber: 4, title: "Security Lockdown", summary: "Collect keycards, unlock doors and avoid laser hazards.", playable: false },
+      { levelNumber: 4, title: "Security Lockdown", summary: "Collect keycards, unlock doors and avoid laser hazards.", playable: true },
       { levelNumber: 5, title: "Final Core Meltdown", summary: "Repair the reactor using multiple objectives and limited energy.", playable: false }
     ];
   },
@@ -220,6 +222,13 @@ const Game = {
         this.state.discoveredClues.add(obj.id);
         this.state.cluesFound = this.state.discoveredClues.size;
         this.state.score += 100;
+
+        // Unlock matching security door when a keycard is collected
+        if (obj.isKeycard && obj.keycardColor) {
+          SpaceLevel.obstacles = SpaceLevel.obstacles.filter(
+            (item) => !(item.isDoor && item.doorColor === obj.keycardColor)
+          );
+        }
 
         if (this.state.cluesFound >= this.state.totalClues && this.state.activatedSwitches.size >= this.state.totalSwitches) {
           this.state.objective = SpaceLevel.readyObjective;
@@ -362,6 +371,33 @@ const Game = {
     // Pause movement while reading an on-screen diagnostic message
     if (!this.state.activeMessage) {
       Player.update(deltaTime, this.state.keys, SpaceLevel.obstacles);
+
+      if (this.state.laserHitCooldown > 0) {
+        this.state.laserHitCooldown = Math.max(0, this.state.laserHitCooldown - deltaTime);
+      }
+
+      // Check active laser hazards
+      if (this.state.laserHitCooldown <= 0 && SpaceLevel.lasers.length > 0) {
+        for (const laser of SpaceLevel.lasers) {
+          const cycle = (this.state.elapsedSeconds + laser.phase) % laser.period;
+          const isActive = cycle < laser.activeDuration;
+          if (isActive && Collision.rectsOverlap(Player, laser)) {
+            this.state.laserHitCooldown = 1.0;
+            this.state.timeRemaining = Math.max(0, this.state.timeRemaining - 5);
+            this.state.score = Math.max(0, this.state.score - 25);
+
+            // Knock back player away from laser center
+            const playerCenterY = Player.y + Player.height / 2;
+            const laserCenterY = laser.y + laser.height / 2;
+            const knockY = playerCenterY < laserCenterY ? -28 : 28;
+            const testBox = { x: Player.x, y: Player.y + knockY, width: Player.width, height: Player.height };
+            if (!Collision.hitsObstacle(testBox, SpaceLevel.obstacles)) {
+              Player.y += knockY;
+            }
+            break;
+          }
+        }
+      }
     }
 
     // Check which interactive object is closest to the player
