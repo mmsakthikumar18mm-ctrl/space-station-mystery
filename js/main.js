@@ -24,7 +24,8 @@ function startSpaceStationGame() {
   const menuSettingsBtn = document.getElementById("menu-settings-btn");
   const menuHowtoBtn = document.getElementById("menu-howto-btn");
   const closeSettingsBtn = document.getElementById("close-settings-btn");
-  const settingsMuteBtn = document.getElementById("settings-mute-btn");
+  const settingsMusicBtn = document.getElementById("settings-music-btn");
+  const settingsSfxBtn = document.getElementById("settings-sfx-btn");
   const settingsResetBtn = document.getElementById("settings-reset-btn");
   const closeHowtoBtn = document.getElementById("close-howto-btn");
 
@@ -160,9 +161,6 @@ function startSpaceStationGame() {
     muteBtn.addEventListener("click", () => {
       if (typeof GameAudio !== "undefined") {
         GameAudio.toggleMute();
-        if (settingsMuteBtn) {
-          settingsMuteBtn.textContent = GameAudio.isMuted ? "Sound: OFF" : "Sound: ON";
-        }
       }
       muteBtn.blur();
       canvas.focus();
@@ -192,8 +190,8 @@ function startSpaceStationGame() {
 
   if (menuSettingsBtn) {
     menuSettingsBtn.addEventListener("click", () => {
-      if (settingsMuteBtn && typeof GameAudio !== "undefined") {
-        settingsMuteBtn.textContent = GameAudio.isMuted ? "Sound: OFF" : "Sound: ON";
+      if (typeof GameAudio !== "undefined") {
+        GameAudio.updateMuteButton();
       }
       UI.toggleSettings(true);
     });
@@ -205,11 +203,18 @@ function startSpaceStationGame() {
     });
   }
 
-  if (settingsMuteBtn) {
-    settingsMuteBtn.addEventListener("click", () => {
+  if (settingsMusicBtn) {
+    settingsMusicBtn.addEventListener("click", () => {
       if (typeof GameAudio !== "undefined") {
-        GameAudio.toggleMute();
-        settingsMuteBtn.textContent = GameAudio.isMuted ? "Sound: OFF" : "Sound: ON";
+        GameAudio.toggleMusic();
+      }
+    });
+  }
+
+  if (settingsSfxBtn) {
+    settingsSfxBtn.addEventListener("click", () => {
+      if (typeof GameAudio !== "undefined") {
+        GameAudio.toggleSfx();
       }
     });
   }

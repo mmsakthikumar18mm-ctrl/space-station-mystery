@@ -6,16 +6,52 @@
  */
 
 const GameAudio = {
+  AUDIO_STORAGE_KEY: "space_station_mystery_audio_v1",
   ctx: null,
+  musicEnabled: true,
+  sfxEnabled: true,
   isMuted: false,
   isUnlocked: false,
   musicTimer: null,
   musicStep: 0,
   muteBtnEl: null,
+  musicBtnEl: null,
+  sfxBtnEl: null,
 
   init() {
     this.muteBtnEl = document.getElementById("mute-btn");
+    this.musicBtnEl = document.getElementById("settings-music-btn");
+    this.sfxBtnEl = document.getElementById("settings-sfx-btn");
+    this.loadPreferences();
     this.updateMuteButton();
+  },
+
+  loadPreferences() {
+    try {
+      const raw = localStorage.getItem(this.AUDIO_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.musicEnabled = parsed.musicEnabled !== false;
+        this.sfxEnabled = parsed.sfxEnabled !== false;
+      }
+    } catch (err) {
+      console.warn("Could not load audio preferences:", err);
+    }
+    this.isMuted = !this.musicEnabled && !this.sfxEnabled;
+  },
+
+  savePreferences() {
+    try {
+      localStorage.setItem(
+        this.AUDIO_STORAGE_KEY,
+        JSON.stringify({
+          musicEnabled: this.musicEnabled,
+          sfxEnabled: this.sfxEnabled
+        })
+      );
+    } catch (err) {
+      console.warn("Could not save audio preferences:", err);
+    }
   },
 
   unlock() {
@@ -31,20 +67,45 @@ const GameAudio = {
     }
     if (!this.isUnlocked) {
       this.isUnlocked = true;
-      if (!this.isMuted) {
+      if (this.musicEnabled) {
         this.startMusic();
       }
     }
   },
 
+  toggleMusic() {
+    this.unlock();
+    this.musicEnabled = !this.musicEnabled;
+    this.isMuted = !this.musicEnabled && !this.sfxEnabled;
+    if (this.musicEnabled) {
+      this.startMusic();
+    } else {
+      this.stopMusic();
+    }
+    this.savePreferences();
+    this.updateMuteButton();
+  },
+
+  toggleSfx() {
+    this.unlock();
+    this.sfxEnabled = !this.sfxEnabled;
+    this.isMuted = !this.musicEnabled && !this.sfxEnabled;
+    this.savePreferences();
+    this.updateMuteButton();
+  },
+
   toggleMute() {
     this.unlock();
-    this.isMuted = !this.isMuted;
-    if (this.isMuted) {
-      this.stopMusic();
-    } else {
+    const nextMuted = !this.isMuted;
+    this.isMuted = nextMuted;
+    this.musicEnabled = !nextMuted;
+    this.sfxEnabled = !nextMuted;
+    if (this.musicEnabled) {
       this.startMusic();
+    } else {
+      this.stopMusic();
     }
+    this.savePreferences();
     this.updateMuteButton();
   },
 
@@ -52,10 +113,22 @@ const GameAudio = {
     if (this.muteBtnEl) {
       this.muteBtnEl.textContent = this.isMuted ? "Sound: OFF" : "Sound: ON";
     }
+    if (this.musicBtnEl) {
+      this.musicBtnEl.textContent = this.musicEnabled ? "Music: ON" : "Music: OFF";
+    }
+    if (this.sfxBtnEl) {
+      this.sfxBtnEl.textContent = this.sfxEnabled ? "SFX: ON" : "SFX: OFF";
+    }
   },
 
-  playTone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
-    if (this.isMuted || !this.ctx || !this.isUnlocked) {
+  playTone(freq, duration, type = "sine", volume = 0.14, delay = 0, isMusic = false) {
+    if (!this.ctx || !this.isUnlocked) {
+      return;
+    }
+    if (isMusic && !this.musicEnabled) {
+      return;
+    }
+    if (!isMusic && !this.sfxEnabled) {
       return;
     }
     const now = this.ctx.currentTime + delay;
@@ -77,16 +150,16 @@ const GameAudio = {
   },
 
   startMusic() {
-    if (this.musicTimer || this.isMuted || !this.isUnlocked) {
+    if (this.musicTimer || !this.musicEnabled || !this.isUnlocked) {
       return;
     }
     const notes = [110, 130.81, 146.83, 130.81, 98, 130.81, 164.81, 146.83];
     this.musicTimer = setInterval(() => {
-      if (this.isMuted || !this.ctx || this.ctx.state !== "running") {
+      if (!this.musicEnabled || !this.ctx || this.ctx.state !== "running") {
         return;
       }
       const freq = notes[this.musicStep % notes.length];
-      this.playTone(freq, 0.48, "triangle", 0.045);
+      this.playTone(freq, 0.48, "triangle", 0.045, 0, true);
       this.musicStep += 1;
     }, 520);
   },
