@@ -20,6 +20,9 @@ const Game = {
     totalClues: 3,
     totalSwitches: 0,
     activatedSwitches: new Set(),
+    usesOxygen: false,
+    oxygen: 100,
+    gameOverReason: "",
     objective: "",
     isGameOver: false,
     isLevelComplete: false,
@@ -60,6 +63,9 @@ const Game = {
     this.state.totalClues = SpaceLevel.totalClues;
     this.state.totalSwitches = SpaceLevel.obstacles.filter((o) => o.isSwitch).length;
     this.state.activatedSwitches = new Set();
+    this.state.usesOxygen = SpaceLevel.usesOxygen;
+    this.state.oxygen = 100;
+    this.state.gameOverReason = "";
     this.state.objective = SpaceLevel.objective;
     this.state.isGameOver = false;
     this.state.isLevelComplete = false;
@@ -132,7 +138,7 @@ const Game = {
     return [
       { levelNumber: 1, title: "First Mystery", summary: "Find 3 clues in the Control Room and inspect MAIN CORE.", playable: true },
       { levelNumber: 2, title: "Power Grid Failure", summary: "Investigate the Reactor Corridor and restore power.", playable: true },
-      { levelNumber: 3, title: "Oxygen Crisis", summary: "Manage oxygen, find leaking pipes and repair valves.", playable: false },
+      { levelNumber: 3, title: "Oxygen Crisis", summary: "Manage oxygen, find leaking pipes and repair valves.", playable: true },
       { levelNumber: 4, title: "Security Lockdown", summary: "Collect keycards, unlock doors and avoid laser hazards.", playable: false },
       { levelNumber: 5, title: "Final Core Meltdown", summary: "Repair the reactor using multiple objectives and limited energy.", playable: false }
     ];
@@ -265,6 +271,19 @@ const Game = {
       return;
     }
 
+    // Case 1c: O2 Refill Stations (Level 3)
+    if (obj.isO2Station) {
+      this.state.oxygen = 100;
+      this.state.activeMessage = {
+        title: "OXYGEN RESTORED (100%)",
+        text: "Suit oxygen reserves refilled from station O2 tank.",
+        accentColor: "#06b6d4"
+      };
+      this.clearKeys();
+      UI.updateHUD(this.state);
+      return;
+    }
+
     // Case 2: Final objective console (MAIN CORE in Level 1, REACTOR in Level 2)
     if (obj.isFinalObjective) {
       const missingClues = this.state.cluesFound < this.state.totalClues;
@@ -319,10 +338,25 @@ const Game = {
     if (this.state.timeRemaining <= 0) {
       this.state.timeRemaining = 0;
       this.state.isGameOver = true;
+      this.state.gameOverReason = "TIME EXPIRED — POWER LOST";
       this.state.activeMessage = null;
       this.clearKeys();
       UI.updateHUD(this.state);
       return;
+    }
+
+    // Drain oxygen in Level 3 while actively playing
+    if (this.state.usesOxygen && !this.state.activeMessage) {
+      this.state.oxygen -= SpaceLevel.oxygenDrainRate * deltaTime;
+      if (this.state.oxygen <= 0) {
+        this.state.oxygen = 0;
+        this.state.isGameOver = true;
+        this.state.gameOverReason = "OXYGEN DEPLETED — LIFE SUPPORT FAILED";
+        this.state.activeMessage = null;
+        this.clearKeys();
+        UI.updateHUD(this.state);
+        return;
+      }
     }
 
     // Pause movement while reading an on-screen diagnostic message
@@ -377,7 +411,7 @@ const Game = {
     if (this.state.isLevelComplete) {
       UI.drawLevelCompleteOverlay(this.ctx, this.state, width, height);
     } else if (this.state.isGameOver) {
-      UI.drawTimeExpiredOverlay(this.ctx, width, height);
+      UI.drawTimeExpiredOverlay(this.ctx, width, height, this.state.gameOverReason);
     }
   },
 

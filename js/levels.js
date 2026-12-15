@@ -210,6 +210,110 @@ const LEVEL_DATA = {
         switchText: "SW-3: Central corridor relay restored."
       }
     ]
+  },
+
+  3: {
+    levelNumber: 3,
+    title: "Life Support Bay",
+    totalClues: 3,
+    usesOxygen: true,
+    oxygenDrainRate: 4.5,
+    objective: "Repair 3 leaking valves (VALVE 1-3) with E. Use O2 TANK stations to refill Oxygen!",
+    readyObjective: "All 3 leaks sealed! Inspect LIFE CORE (press E) to stabilize Life Support.",
+    completionTitle: "LEVEL 3 COMPLETED!",
+    completionSummary: "Life Support Stabilized: All 3 oxygen leaks sealed.",
+    startTimeSeconds: 110,
+    playerStart: { x: 384, y: 390 },
+    obstacles: [
+      // Outer station walls
+      { x: 0, y: 0, width: 800, height: 52, type: "wall", label: "" },
+      { x: 0, y: 468, width: 800, height: 32, type: "wall", label: "" },
+      { x: 0, y: 0, width: 32, height: 500, type: "wall", label: "" },
+      { x: 768, y: 0, width: 32, height: 500, type: "wall", label: "" },
+
+      // Life Support Bay conduit bulkheads
+      { x: 180, y: 195, width: 120, height: 24, type: "wall", label: "" },
+      { x: 500, y: 195, width: 120, height: 24, type: "wall", label: "" },
+
+      // 3 Leaking Pipes / Valves
+      {
+        id: "leak_1",
+        x: 80,
+        y: 95,
+        width: 90,
+        height: 46,
+        type: "leak",
+        label: "VALVE 1",
+        interactable: true,
+        isClue: true,
+        clueText: "VALVE 1: North-West oxygen pipe sealed! Pressure stabilizing.",
+        repeatText: "VALVE 1 [Sealed]: Pipe integrity at 100%."
+      },
+      {
+        id: "leak_2",
+        x: 630,
+        y: 95,
+        width: 90,
+        height: 46,
+        type: "leak",
+        label: "VALVE 2",
+        interactable: true,
+        isClue: true,
+        clueText: "VALVE 2: North-East manifold leak repaired!",
+        repeatText: "VALVE 2 [Sealed]: Manifold holding steady."
+      },
+      {
+        id: "leak_3",
+        x: 80,
+        y: 360,
+        width: 90,
+        height: 46,
+        type: "leak",
+        label: "VALVE 3",
+        interactable: true,
+        isClue: true,
+        clueText: "VALVE 3: South-West intake valve tightened and sealed!",
+        repeatText: "VALVE 3 [Sealed]: Intake valve secure."
+      },
+
+      // O2 Refill Stations
+      {
+        id: "o2_north",
+        x: 360,
+        y: 80,
+        width: 80,
+        height: 42,
+        type: "o2_station",
+        label: "O2 TANK",
+        interactable: true,
+        isO2Station: true
+      },
+      {
+        id: "o2_south",
+        x: 630,
+        y: 360,
+        width: 90,
+        height: 46,
+        type: "o2_station",
+        label: "O2 TANK",
+        interactable: true,
+        isO2Station: true
+      },
+
+      // Final Objective
+      {
+        id: "life_core",
+        x: 330,
+        y: 245,
+        width: 140,
+        height: 54,
+        type: "console",
+        label: "LIFE CORE",
+        interactable: true,
+        isFinalObjective: true,
+        lockedText: "LIFE CORE: Locked. Seal all 3 leaking valves (VALVE 1, VALVE 2, VALVE 3) first."
+      }
+    ]
   }
 };
 
@@ -222,6 +326,8 @@ const SpaceLevel = {
   completionTitle: LEVEL_DATA[1].completionTitle,
   completionSummary: LEVEL_DATA[1].completionSummary,
   startTimeSeconds: 120,
+  usesOxygen: false,
+  oxygenDrainRate: 0,
   playerStart: { x: 384, y: 240 },
   obstacles: LEVEL_DATA[1].obstacles,
 
@@ -235,6 +341,8 @@ const SpaceLevel = {
     this.completionTitle = data.completionTitle;
     this.completionSummary = data.completionSummary;
     this.startTimeSeconds = data.startTimeSeconds;
+    this.usesOxygen = Boolean(data.usesOxygen);
+    this.oxygenDrainRate = data.oxygenDrainRate || 0;
     this.playerStart = { ...data.playerStart };
     this.obstacles = data.obstacles;
   },
@@ -338,6 +446,19 @@ const SpaceLevel = {
     } else if (item.type === "terminal" || item.type === "console") {
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
+    } else if (item.type === "o2_station") {
+      // Bright cyan O2 tank bar
+      ctx.fillStyle = "#06b6d4";
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
+    } else if (item.type === "leak") {
+      // Pulsing cyan/red leak indicator when unrepaired, steady green when sealed
+      if (isDiscovered) {
+        ctx.fillStyle = "#22c55e";
+      } else {
+        const pulse = Math.floor(elapsedSeconds * 4) % 2 === 0;
+        ctx.fillStyle = pulse ? "#38bdf8" : "#ef4444";
+      }
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
     } else if (item.type === "switch") {
       // Power switch indicator: red when OFF, green when ON
       ctx.fillStyle = isDiscovered ? "#22c55e" : "#ef4444";
@@ -357,6 +478,19 @@ const SpaceLevel = {
     if (item.type === "terminal" || item.type === "console") {
       ctx.fillStyle = isDiscovered ? "#22c55e" : "#0ea5e9";
       ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 12);
+    } else if (item.type === "o2_station") {
+      // Bright cyan O2 tank bar
+      ctx.fillStyle = "#06b6d4";
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
+    } else if (item.type === "leak") {
+      // Pulsing cyan/red leak indicator when unrepaired, steady green when sealed
+      if (isDiscovered) {
+        ctx.fillStyle = "#22c55e";
+      } else {
+        const pulse = Math.floor(elapsedSeconds * 4) % 2 === 0;
+        ctx.fillStyle = pulse ? "#38bdf8" : "#ef4444";
+      }
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
     } else if (item.type === "switch") {
       // Power switch indicator: red when OFF, green when ON
       ctx.fillStyle = isDiscovered ? "#22c55e" : "#ef4444";

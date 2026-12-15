@@ -86,12 +86,19 @@ const UI = {
     }
 
     if (this.resourceCardEl && this.resourceLabelEl && this.resourceValueEl) {
-      if (state.totalSwitches > 0) {
+      if (state.usesOxygen) {
+        this.resourceCardEl.hidden = false;
+        this.resourceLabelEl.textContent = "Oxygen";
+        this.resourceValueEl.textContent = `${Math.ceil(state.oxygen)}%`;
+        this.resourceValueEl.classList.toggle("timer-critical", state.oxygen <= 25);
+      } else if (state.totalSwitches > 0) {
         this.resourceCardEl.hidden = false;
         this.resourceLabelEl.textContent = "Switches";
         this.resourceValueEl.textContent = `${state.activatedSwitches.size} / ${state.totalSwitches}`;
+        this.resourceValueEl.classList.remove("timer-critical");
       } else {
         this.resourceCardEl.hidden = true;
+        this.resourceValueEl.classList.remove("timer-critical");
       }
     }
   },
@@ -281,7 +288,7 @@ const UI = {
     ctx.fillText(hintText, canvasWidth / 2, cardY + 166);
   },
 
-  drawTimeExpiredOverlay(ctx, canvasWidth, canvasHeight) {
+  drawTimeExpiredOverlay(ctx, canvasWidth, canvasHeight, reason = "TIME EXPIRED — POWER LOST") {
     ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
@@ -297,9 +304,9 @@ const UI = {
     ctx.strokeRect(cardX, cardY, cardW, cardH);
 
     ctx.fillStyle = "#f87171";
-    ctx.font = "bold 26px system-ui, sans-serif";
+    ctx.font = "bold 24px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("TIME EXPIRED — POWER LOST", canvasWidth / 2, cardY + 60);
+    ctx.fillText(reason || "TIME EXPIRED — POWER LOST", canvasWidth / 2, cardY + 60);
 
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "15px system-ui, sans-serif";
