@@ -116,6 +116,33 @@ function startSpaceStationGame() {
       Game.closeLevelSelect();
     });
   }
+
+  // Wire up Mobile / Touch Controls (D-pad + Inspect/Continue buttons)
+  document.querySelectorAll(".touch-btn[data-key]").forEach((btn) => {
+    const key = btn.getAttribute("data-key");
+    const press = (event) => {
+      event.preventDefault();
+      btn.classList.add("is-pressed");
+      Game.setKey(key, true);
+    };
+    const release = (event) => {
+      event.preventDefault();
+      btn.classList.remove("is-pressed");
+      Game.setKey(key, false);
+    };
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("pointerleave", release);
+  });
+
+  document.querySelectorAll(".touch-btn[data-action]").forEach((btn) => {
+    const actionKey = btn.getAttribute("data-action");
+    btn.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      Game.handleActionKey(actionKey);
+    });
+  });
 }
 
 if (document.readyState === "loading") {
