@@ -91,6 +91,11 @@ const UI = {
         this.resourceLabelEl.textContent = "Oxygen";
         this.resourceValueEl.textContent = `${Math.ceil(state.oxygen)}%`;
         this.resourceValueEl.classList.toggle("timer-critical", state.oxygen <= 25);
+      } else if (state.usesEnergy) {
+        this.resourceCardEl.hidden = false;
+        this.resourceLabelEl.textContent = "Energy";
+        this.resourceValueEl.textContent = `${Math.ceil(state.energy)}%`;
+        this.resourceValueEl.classList.toggle("timer-critical", state.energy < 30);
       } else if (state.totalSwitches > 0) {
         this.resourceCardEl.hidden = false;
         this.resourceLabelEl.textContent = "Switches";

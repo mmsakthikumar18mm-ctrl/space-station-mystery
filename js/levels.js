@@ -418,6 +418,114 @@ const LEVEL_DATA = {
         lockedText: "SECURITY TERM: Locked. Collect RED CARD and BLUE CARD first."
       }
     ]
+  },
+
+  5: {
+    levelNumber: 5,
+    title: "Reactor Core Chamber",
+    totalClues: 3,
+    usesEnergy: true,
+    energyCostPerAction: 30,
+    objective: "Stabilize 3 Containment Nodes (NODE ALPHA, BETA, GAMMA) using E. Watch Energy & Lasers!",
+    readyObjective: "All 3 nodes stabilized! Activate CORE OVERRIDE (press E) to save the station!",
+    completionTitle: "MISSION VICTORY!",
+    completionSummary: "Reactor Core Stabilized! Space Station Sector 04 is saved.",
+    startTimeSeconds: 95,
+    playerStart: { x: 384, y: 400 },
+    lasers: [
+      { x: 215, y: 170, width: 370, height: 10, period: 2.8, activeDuration: 1.3, phase: 0 },
+      { x: 215, y: 310, width: 370, height: 10, period: 2.8, activeDuration: 1.3, phase: 1.4 }
+    ],
+    obstacles: [
+      // Outer station walls
+      { x: 0, y: 0, width: 800, height: 52, type: "wall", label: "" },
+      { x: 0, y: 468, width: 800, height: 32, type: "wall", label: "" },
+      { x: 0, y: 0, width: 32, height: 500, type: "wall", label: "" },
+      { x: 768, y: 0, width: 32, height: 500, type: "wall", label: "" },
+
+      // Containment pylons
+      { x: 215, y: 210, width: 24, height: 74, type: "wall", label: "" },
+      { x: 561, y: 210, width: 24, height: 74, type: "wall", label: "" },
+
+      // 3 Containment Nodes
+      {
+        id: "node_1",
+        x: 90,
+        y: 95,
+        width: 100,
+        height: 48,
+        type: "node",
+        label: "NODE ALPHA",
+        interactable: true,
+        isClue: true,
+        clueText: "NODE ALPHA stabilized! (-30% Energy)",
+        repeatText: "NODE ALPHA [Stabilized]: Magnetic containment holding."
+      },
+      {
+        id: "node_2",
+        x: 610,
+        y: 95,
+        width: 100,
+        height: 48,
+        type: "node",
+        label: "NODE BETA",
+        interactable: true,
+        isClue: true,
+        clueText: "NODE BETA stabilized! (-30% Energy)",
+        repeatText: "NODE BETA [Stabilized]: Magnetic containment holding."
+      },
+      {
+        id: "node_3",
+        x: 90,
+        y: 355,
+        width: 100,
+        height: 48,
+        type: "node",
+        label: "NODE GAMMA",
+        interactable: true,
+        isClue: true,
+        clueText: "NODE GAMMA stabilized! (-30% Energy)",
+        repeatText: "NODE GAMMA [Stabilized]: Magnetic containment holding."
+      },
+
+      // Energy Cells
+      {
+        id: "cell_north",
+        x: 355,
+        y: 78,
+        width: 90,
+        height: 40,
+        type: "energy_cell",
+        label: "ENERGY CELL",
+        interactable: true,
+        isEnergyCell: true
+      },
+      {
+        id: "cell_south",
+        x: 610,
+        y: 355,
+        width: 100,
+        height: 48,
+        type: "energy_cell",
+        label: "ENERGY CELL",
+        interactable: true,
+        isEnergyCell: true
+      },
+
+      // Final Core Override
+      {
+        id: "core_override",
+        x: 330,
+        y: 220,
+        width: 140,
+        height: 54,
+        type: "console",
+        label: "CORE OVERRIDE",
+        interactable: true,
+        isFinalObjective: true,
+        lockedText: "CORE OVERRIDE: Locked. Stabilize NODE ALPHA, NODE BETA, and NODE GAMMA first."
+      }
+    ]
   }
 };
 
@@ -432,6 +540,8 @@ const SpaceLevel = {
   startTimeSeconds: 120,
   usesOxygen: false,
   oxygenDrainRate: 0,
+  usesEnergy: false,
+  energyCostPerAction: 0,
   playerStart: { x: 384, y: 240 },
   obstacles: LEVEL_DATA[1].obstacles,
   lasers: [],
@@ -448,6 +558,8 @@ const SpaceLevel = {
     this.startTimeSeconds = data.startTimeSeconds;
     this.usesOxygen = Boolean(data.usesOxygen);
     this.oxygenDrainRate = data.oxygenDrainRate || 0;
+    this.usesEnergy = Boolean(data.usesEnergy);
+    this.energyCostPerAction = data.energyCostPerAction || 0;
     this.playerStart = { ...data.playerStart };
     this.obstacles = data.obstacles.map((o) => ({ ...o }));
     this.lasers = data.lasers ? data.lasers.map((l) => ({ ...l })) : [];
@@ -567,6 +679,17 @@ const SpaceLevel = {
     } else if (item.type === "terminal" || item.type === "console") {
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
+    } else if (item.type === "energy_cell") {
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
+    } else if (item.type === "node") {
+      if (isDiscovered) {
+        ctx.fillStyle = "#22c55e";
+      } else {
+        const pulse = Math.floor(elapsedSeconds * 3) % 2 === 0;
+        ctx.fillStyle = pulse ? "#f97316" : "#dc2626";
+      }
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
     } else if (item.type === "door") {
       ctx.fillStyle = item.doorColor === "red" ? "#991b1b" : "#1e40af";
       ctx.fillRect(item.x + 4, item.y + 4, item.width - 8, item.height - 8);
@@ -605,6 +728,17 @@ const SpaceLevel = {
     if (item.type === "terminal" || item.type === "console") {
       ctx.fillStyle = isDiscovered ? "#22c55e" : "#0ea5e9";
       ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 12);
+    } else if (item.type === "energy_cell") {
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
+    } else if (item.type === "node") {
+      if (isDiscovered) {
+        ctx.fillStyle = "#22c55e";
+      } else {
+        const pulse = Math.floor(elapsedSeconds * 3) % 2 === 0;
+        ctx.fillStyle = pulse ? "#f97316" : "#dc2626";
+      }
+      ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 10);
     } else if (item.type === "door") {
       ctx.fillStyle = item.doorColor === "red" ? "#991b1b" : "#1e40af";
       ctx.fillRect(item.x + 4, item.y + 4, item.width - 8, item.height - 8);

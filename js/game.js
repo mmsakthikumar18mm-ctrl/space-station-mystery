@@ -22,6 +22,8 @@ const Game = {
     activatedSwitches: new Set(),
     usesOxygen: false,
     oxygen: 100,
+    usesEnergy: false,
+    energy: 100,
     laserHitCooldown: 0,
     gameOverReason: "",
     objective: "",
@@ -66,6 +68,8 @@ const Game = {
     this.state.activatedSwitches = new Set();
     this.state.usesOxygen = SpaceLevel.usesOxygen;
     this.state.oxygen = 100;
+    this.state.usesEnergy = SpaceLevel.usesEnergy;
+    this.state.energy = 100;
     this.state.laserHitCooldown = 0;
     this.state.gameOverReason = "";
     this.state.objective = SpaceLevel.objective;
@@ -142,7 +146,7 @@ const Game = {
       { levelNumber: 2, title: "Power Grid Failure", summary: "Investigate the Reactor Corridor and restore power.", playable: true },
       { levelNumber: 3, title: "Oxygen Crisis", summary: "Manage oxygen, find leaking pipes and repair valves.", playable: true },
       { levelNumber: 4, title: "Security Lockdown", summary: "Collect keycards, unlock doors and avoid laser hazards.", playable: true },
-      { levelNumber: 5, title: "Final Core Meltdown", summary: "Repair the reactor using multiple objectives and limited energy.", playable: false }
+      { levelNumber: 5, title: "Final Core Meltdown", summary: "Repair the reactor using multiple objectives and limited energy.", playable: true }
     ];
   },
 
@@ -219,6 +223,18 @@ const Game = {
     // Case 1: Clue objects (NAV TERM, POWER LOG, ELEC PANEL, etc.)
     if (obj.isClue) {
       if (!this.state.discoveredClues.has(obj.id)) {
+        if (this.state.usesEnergy && this.state.energy < SpaceLevel.energyCostPerAction) {
+          this.state.activeMessage = {
+            title: "LOW ENERGY",
+            text: `Need ${SpaceLevel.energyCostPerAction}% Energy to stabilize ${obj.label}. Recharge at an ENERGY CELL!`,
+            accentColor: "#eab308"
+          };
+          this.clearKeys();
+          return;
+        }
+        if (this.state.usesEnergy) {
+          this.state.energy = Math.max(0, this.state.energy - SpaceLevel.energyCostPerAction);
+        }
         this.state.discoveredClues.add(obj.id);
         this.state.cluesFound = this.state.discoveredClues.size;
         this.state.score += 100;
@@ -293,6 +309,19 @@ const Game = {
       return;
     }
 
+    // Case 1d: Energy Cells (Level 5)
+    if (obj.isEnergyCell) {
+      this.state.energy = 100;
+      this.state.activeMessage = {
+        title: "ENERGY RESTORED (100%)",
+        text: "Suit repair tool recharged from station Energy Cell.",
+        accentColor: "#eab308"
+      };
+      this.clearKeys();
+      UI.updateHUD(this.state);
+      return;
+    }
+
     // Case 2: Final objective console (MAIN CORE in Level 1, REACTOR in Level 2)
     if (obj.isFinalObjective) {
       const missingClues = this.state.cluesFound < this.state.totalClues;
@@ -309,6 +338,18 @@ const Game = {
         };
         this.clearKeys();
       } else {
+        if (this.state.usesEnergy && this.state.energy < SpaceLevel.energyCostPerAction) {
+          this.state.activeMessage = {
+            title: "LOW ENERGY",
+            text: `Need ${SpaceLevel.energyCostPerAction}% Energy for ${obj.label}. Recharge at an ENERGY CELL!`,
+            accentColor: "#eab308"
+          };
+          this.clearKeys();
+          return;
+        }
+        if (this.state.usesEnergy) {
+          this.state.energy = Math.max(0, this.state.energy - SpaceLevel.energyCostPerAction);
+        }
         this.state.score += 200;
         this.state.isLevelComplete = true;
         this.state.activeMessage = null;
