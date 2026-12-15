@@ -25,6 +25,7 @@ const Game = {
     usesEnergy: false,
     energy: 100,
     laserHitCooldown: 0,
+    stepSoundCooldown: 0,
     gameOverReason: "",
     objective: "",
     isGameOver: false,
@@ -46,6 +47,9 @@ const Game = {
     }
 
     UI.init();
+    if (typeof GameAudio !== "undefined") {
+      GameAudio.init();
+    }
     this.loadLevel(1, false);
 
     // Start the 60fps animation/game loop
@@ -244,6 +248,9 @@ const Game = {
           SpaceLevel.obstacles = SpaceLevel.obstacles.filter(
             (item) => !(item.isDoor && item.doorColor === obj.keycardColor)
           );
+          if (typeof GameAudio !== "undefined") GameAudio.playDoor();
+        } else if (typeof GameAudio !== "undefined") {
+          GameAudio.playClue();
         }
 
         if (this.state.cluesFound >= this.state.totalClues && this.state.activatedSwitches.size >= this.state.totalSwitches) {
@@ -273,6 +280,7 @@ const Game = {
       if (!this.state.activatedSwitches.has(obj.id)) {
         this.state.activatedSwitches.add(obj.id);
         this.state.score += 50;
+        if (typeof GameAudio !== "undefined") GameAudio.playSwitch();
 
         if (this.state.cluesFound >= this.state.totalClues && this.state.activatedSwitches.size >= this.state.totalSwitches) {
           this.state.objective = SpaceLevel.readyObjective;
@@ -299,6 +307,7 @@ const Game = {
     // Case 1c: O2 Refill Stations (Level 3)
     if (obj.isO2Station) {
       this.state.oxygen = 100;
+      if (typeof GameAudio !== "undefined") GameAudio.playRefill();
       this.state.activeMessage = {
         title: "OXYGEN RESTORED (100%)",
         text: "Suit oxygen reserves refilled from station O2 tank.",
@@ -312,6 +321,7 @@ const Game = {
     // Case 1d: Energy Cells (Level 5)
     if (obj.isEnergyCell) {
       this.state.energy = 100;
+      if (typeof GameAudio !== "undefined") GameAudio.playRefill();
       this.state.activeMessage = {
         title: "ENERGY RESTORED (100%)",
         text: "Suit repair tool recharged from station Energy Cell.",
@@ -355,6 +365,13 @@ const Game = {
         this.state.activeMessage = null;
         this.clearKeys();
         this.recordLevelCompletion(this.state.levelNumber, this.state.score);
+        if (typeof GameAudio !== "undefined") {
+          if (this.state.levelNumber >= this.TOTAL_LEVELS) {
+            GameAudio.playMissionVictory();
+          } else {
+            GameAudio.playLevelComplete();
+          }
+        }
         UI.updateHUD(this.state);
 
         const nextLevel = this.state.levelNumber + 1;
@@ -391,6 +408,7 @@ const Game = {
       this.state.gameOverReason = "TIME EXPIRED — POWER LOST";
       this.state.activeMessage = null;
       this.clearKeys();
+      if (typeof GameAudio !== "undefined") GameAudio.playGameOver();
       UI.updateHUD(this.state);
       return;
     }
@@ -404,6 +422,7 @@ const Game = {
         this.state.gameOverReason = "OXYGEN DEPLETED — LIFE SUPPORT FAILED";
         this.state.activeMessage = null;
         this.clearKeys();
+        if (typeof GameAudio !== "undefined") GameAudio.playGameOver();
         UI.updateHUD(this.state);
         return;
       }
@@ -412,6 +431,14 @@ const Game = {
     // Pause movement while reading an on-screen diagnostic message
     if (!this.state.activeMessage) {
       Player.update(deltaTime, this.state.keys, SpaceLevel.obstacles);
+
+      if (this.state.stepSoundCooldown > 0) {
+        this.state.stepSoundCooldown = Math.max(0, this.state.stepSoundCooldown - deltaTime);
+      }
+      if (Player.isMoving && this.state.stepSoundCooldown <= 0) {
+        if (typeof GameAudio !== "undefined") GameAudio.playStep();
+        this.state.stepSoundCooldown = 0.28;
+      }
 
       if (this.state.laserHitCooldown > 0) {
         this.state.laserHitCooldown = Math.max(0, this.state.laserHitCooldown - deltaTime);
@@ -424,6 +451,7 @@ const Game = {
           const isActive = cycle < laser.activeDuration;
           if (isActive && Collision.rectsOverlap(Player, laser)) {
             this.state.laserHitCooldown = 1.0;
+            if (typeof GameAudio !== "undefined") GameAudio.playLaserHit();
             this.state.timeRemaining = Math.max(0, this.state.timeRemaining - 5);
             this.state.score = Math.max(0, this.state.score - 25);
 

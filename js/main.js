@@ -17,6 +17,7 @@ function startSpaceStationGame() {
   const continueBtn = document.getElementById("continue-btn");
   const levelsBtn = document.getElementById("levels-btn");
   const closeLevelsBtn = document.getElementById("close-levels-btn");
+  const muteBtn = document.getElementById("mute-btn");
 
   if (!canvas) {
     console.error("Could not find #gameCanvas element.");
@@ -31,6 +32,15 @@ function startSpaceStationGame() {
   canvas.addEventListener("click", () => {
     canvas.focus();
   });
+
+  // Unlock Web Audio on first user interaction (no autoplay before interaction)
+  const unlockAudioOnce = () => {
+    if (typeof GameAudio !== "undefined") {
+      GameAudio.unlock();
+    }
+  };
+  window.addEventListener("keydown", unlockAudioOnce, { once: true });
+  window.addEventListener("pointerdown", unlockAudioOnce, { once: true });
 
   // Listen for keyboard presses (WASD, Arrow keys, E, Space)
   window.addEventListener("keydown", (event) => {
@@ -114,6 +124,16 @@ function startSpaceStationGame() {
   if (closeLevelsBtn) {
     closeLevelsBtn.addEventListener("click", () => {
       Game.closeLevelSelect();
+    });
+  }
+
+  if (muteBtn) {
+    muteBtn.addEventListener("click", () => {
+      if (typeof GameAudio !== "undefined") {
+        GameAudio.toggleMute();
+      }
+      muteBtn.blur();
+      canvas.focus();
     });
   }
 
