@@ -18,6 +18,8 @@ const Game = {
     timeRemaining: 120,
     cluesFound: 0,
     totalClues: 3,
+    totalSwitches: 0,
+    activatedSwitches: new Set(),
     objective: "",
     isGameOver: false,
     isLevelComplete: false,
@@ -56,6 +58,8 @@ const Game = {
     this.state.timeRemaining = SpaceLevel.startTimeSeconds;
     this.state.cluesFound = 0;
     this.state.totalClues = SpaceLevel.totalClues;
+    this.state.totalSwitches = SpaceLevel.obstacles.filter((o) => o.isSwitch).length;
+    this.state.activatedSwitches = new Set();
     this.state.objective = SpaceLevel.objective;
     this.state.isGameOver = false;
     this.state.isLevelComplete = false;
@@ -211,7 +215,7 @@ const Game = {
         this.state.cluesFound = this.state.discoveredClues.size;
         this.state.score += 100;
 
-        if (this.state.cluesFound >= this.state.totalClues) {
+        if (this.state.cluesFound >= this.state.totalClues && this.state.activatedSwitches.size >= this.state.totalSwitches) {
           this.state.objective = SpaceLevel.readyObjective;
         }
 
@@ -233,12 +237,46 @@ const Game = {
       return;
     }
 
+    // Case 1b: Power switch nodes (Level 2)
+    if (obj.isSwitch) {
+      if (!this.state.activatedSwitches.has(obj.id)) {
+        this.state.activatedSwitches.add(obj.id);
+        this.state.score += 50;
+
+        if (this.state.cluesFound >= this.state.totalClues && this.state.activatedSwitches.size >= this.state.totalSwitches) {
+          this.state.objective = SpaceLevel.readyObjective;
+        }
+
+        this.state.activeMessage = {
+          title: `POWER SWITCH ON (${this.state.activatedSwitches.size} / ${this.state.totalSwitches})`,
+          text: obj.switchText,
+          accentColor: "#22c55e"
+        };
+        this.clearKeys();
+        UI.updateHUD(this.state);
+      } else {
+        this.state.activeMessage = {
+          title: `${obj.label} — ALREADY ON`,
+          text: `${obj.label} power bus is already active.`,
+          accentColor: "#38bdf8"
+        };
+        this.clearKeys();
+      }
+      return;
+    }
+
     // Case 2: Final objective console (MAIN CORE in Level 1, REACTOR in Level 2)
     if (obj.isFinalObjective) {
-      if (this.state.cluesFound < this.state.totalClues) {
+      const missingClues = this.state.cluesFound < this.state.totalClues;
+      const missingSwitches = this.state.activatedSwitches.size < this.state.totalSwitches;
+      if (missingClues || missingSwitches) {
+        const statusParts = [`${this.state.cluesFound}/${this.state.totalClues} clues`];
+        if (this.state.totalSwitches > 0) {
+          statusParts.push(`${this.state.activatedSwitches.size}/${this.state.totalSwitches} switches`);
+        }
         this.state.activeMessage = {
           title: `${obj.label} — LOCKED`,
-          text: `${obj.lockedText} (${this.state.cluesFound}/${this.state.totalClues} clues found)`,
+          text: `${obj.lockedText} (${statusParts.join(", ")})`,
           accentColor: "#f59e0b"
         };
         this.clearKeys();
@@ -313,7 +351,8 @@ const Game = {
       height,
       this.state.elapsedSeconds,
       this.state.nearbyInteractable,
-      this.state.discoveredClues
+      this.state.discoveredClues,
+      this.state.activatedSwitches
     );
 
     // Draw the engineer player

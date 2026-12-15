@@ -92,8 +92,8 @@ const LEVEL_DATA = {
     levelNumber: 2,
     title: "Reactor Corridor",
     totalClues: 3,
-    objective: "Level 2 Unlocked! Inspect SENSOR A, RELAY B, and COOLANT (press E) to diagnose the reactor.",
-    readyObjective: "All 3 clues found! Inspect REACTOR (press E) to stabilize Level 2.",
+    objective: "Inspect SENSOR A, RELAY B, COOLANT and flip all 3 Power Switches (SW-1..3) ON.",
+    readyObjective: "All clues & switches restored! Inspect REACTOR (press E) to stabilize Level 2.",
     completionTitle: "LEVEL 2 COMPLETED!",
     completionSummary: "System Failure Resolved: Coolant Valve & Relay B stabilized.",
     startTimeSeconds: 120,
@@ -172,6 +172,42 @@ const LEVEL_DATA = {
         interactable: true,
         isClue: false,
         infoText: "CELL BAY: Auxiliary battery cells are standby-charged."
+      },
+      {
+        id: "switch_1",
+        x: 255,
+        y: 100,
+        width: 52,
+        height: 34,
+        type: "switch",
+        label: "SW-1",
+        interactable: true,
+        isSwitch: true,
+        switchText: "SW-1: North-West power bus restored."
+      },
+      {
+        id: "switch_2",
+        x: 493,
+        y: 100,
+        width: 52,
+        height: 34,
+        type: "switch",
+        label: "SW-2",
+        interactable: true,
+        isSwitch: true,
+        switchText: "SW-2: North-East power bus restored."
+      },
+      {
+        id: "switch_3",
+        x: 374,
+        y: 290,
+        width: 52,
+        height: 34,
+        type: "switch",
+        label: "SW-3",
+        interactable: true,
+        isSwitch: true,
+        switchText: "SW-3: Central corridor relay restored."
       }
     ]
   }
@@ -206,7 +242,7 @@ const SpaceLevel = {
   /**
    * Draws the space station floor, space window, walls, equipment, and emergency lights.
    */
-  draw(ctx, canvasWidth, canvasHeight, elapsedSeconds, nearbyObj = null, discoveredClues = null) {
+  draw(ctx, canvasWidth, canvasHeight, elapsedSeconds, nearbyObj = null, discoveredClues = null, activatedSwitches = null) {
     // 1. Metallic floor background
     ctx.fillStyle = "#0b1324";
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -243,7 +279,8 @@ const SpaceLevel = {
         ctx.strokeRect(item.x + 1, item.y + 1, item.width - 2, item.height - 2);
       } else {
         const isNearby = nearbyObj && nearbyObj.id === item.id;
-        const isDiscovered = discoveredClues ? discoveredClues.has(item.id) : false;
+        const isDiscovered = (discoveredClues ? discoveredClues.has(item.id) : false) ||
+          (activatedSwitches ? activatedSwitches.has(item.id) : false);
         this.drawStationObject(ctx, item, elapsedSeconds, isNearby, isDiscovered);
       }
     }
@@ -301,6 +338,12 @@ const SpaceLevel = {
     } else if (item.type === "terminal" || item.type === "console") {
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
+    } else if (item.type === "switch") {
+      // Power switch indicator: red when OFF, green when ON
+      ctx.fillStyle = isDiscovered ? "#22c55e" : "#ef4444";
+      ctx.fillRect(item.x + 8, item.y + 8, 12, 10);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(item.x + 24, item.y + 8, 20, 10);
     } else if (item.type === "panel") {
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 2;
@@ -314,6 +357,12 @@ const SpaceLevel = {
     if (item.type === "terminal" || item.type === "console") {
       ctx.fillStyle = isDiscovered ? "#22c55e" : "#0ea5e9";
       ctx.fillRect(item.x + 10, item.y + 8, item.width - 20, 12);
+    } else if (item.type === "switch") {
+      // Power switch indicator: red when OFF, green when ON
+      ctx.fillStyle = isDiscovered ? "#22c55e" : "#ef4444";
+      ctx.fillRect(item.x + 8, item.y + 8, 12, 10);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(item.x + 24, item.y + 8, 20, 10);
     } else if (item.type === "panel") {
       // Blinking status LED on electrical panel (turns steady green once discovered)
       if (isDiscovered) {

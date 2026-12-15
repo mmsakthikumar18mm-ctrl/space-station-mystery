@@ -14,6 +14,9 @@ const UI = {
   continueBtnEl: null,
   levelModalEl: null,
   levelGridEl: null,
+  resourceCardEl: null,
+  resourceLabelEl: null,
+  resourceValueEl: null,
   lastRendered: null,
 
   init() {
@@ -26,6 +29,9 @@ const UI = {
     this.continueBtnEl = document.getElementById("continue-btn");
     this.levelModalEl = document.getElementById("level-select-modal");
     this.levelGridEl = document.getElementById("level-select-grid");
+    this.resourceCardEl = document.getElementById("hud-resource-card");
+    this.resourceLabelEl = document.getElementById("hud-resource-label");
+    this.resourceValueEl = document.getElementById("hud-resource-value");
     this.lastRendered = {
       level: "",
       score: "",
@@ -77,6 +83,16 @@ const UI = {
     if (this.objectiveEl && this.lastRendered.objective !== objectiveText) {
       this.objectiveEl.textContent = objectiveText;
       this.lastRendered.objective = objectiveText;
+    }
+
+    if (this.resourceCardEl && this.resourceLabelEl && this.resourceValueEl) {
+      if (state.totalSwitches > 0) {
+        this.resourceCardEl.hidden = false;
+        this.resourceLabelEl.textContent = "Switches";
+        this.resourceValueEl.textContent = `${state.activatedSwitches.size} / ${state.totalSwitches}`;
+      } else {
+        this.resourceCardEl.hidden = true;
+      }
     }
   },
 
